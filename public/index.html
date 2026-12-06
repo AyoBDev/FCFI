@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCFI eDocs Demo</title>
+<style>
+:root {
+  --brand: #166534; --brand-d: #14532d; --brand-l: #dcfce7; --brand-xl: #f0fdf4;
+  --gold: #a16207; --gold-l: #fef3c7;
+  --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #e2e8f0;
+  --bg: #f5f6f2; --card: #ffffff;
+  --red: #b91c1c; --red-l: #fee2e2; --blue: #1d4ed8; --blue-l: #dbeafe;
+  --amber: #b45309; --amber-l: #fef3c7; --stamp: #1e3a8a;
+  --radius: 12px; --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.05);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--brand); }
+svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -3px; }
+
+/* ---------- Demo controls (presenter only; collapsed into a small pill) ---------- */
+#demo { position: fixed; left: 14px; bottom: 14px; z-index: 300; font-size: 13px; }
+#demo .pill-btn { background: #0b1220; color: #e2e8f0; border: 1px solid #334155; border-radius: 99px; padding: 7px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; opacity: .55; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+#demo .pill-btn:hover, #demo.open .pill-btn { opacity: 1; }
+#demo .panel { position: absolute; left: 0; bottom: 44px; width: 300px; background: #0b1220; color: #cbd5e1; border: 1px solid #334155; border-radius: 14px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px; }
+#demo .panel .label { color: #64748b; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 600; }
+#demo select { width: 100%; background: #1e293b; border: 1px solid #334155; color: #f1f5f9; border-radius: 8px; padding: 7px 8px; }
+#demo .pbtn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px; padding: 7px 10px; cursor: pointer; display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; }
+#demo .pbtn:hover { background: #273449; }
+#demo .pbtn.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+#demo .fict { color: #fbbf24; font-size: 12px; }
+#demo kbd { background: #1e293b; border: 1px solid #334155; border-radius: 4px; padding: 0 5px; font-size: 11px; }
+
+/* ---------- App shell ---------- */
+#shell { container-type: inline-size; min-height: 100vh; }
+body.phone-mode #shell { width: 390px; height: 800px; min-height: 0; margin: 24px auto; border: 12px solid #0b1220; border-radius: 44px; overflow: auto; background: var(--bg); box-shadow: 0 30px 60px rgba(0,0,0,.25); }
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--brand-d); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.brand b { font-size: 16px; letter-spacing: .01em; }
+.brand small { display: block; color: #bbf7d0; font-size: 12px; }
+.topbar .sp { flex: 1; }
+.iconbtn { position: relative; background: rgba(255,255,255,.1); border: 0; color: #fff; border-radius: 10px; width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; }
+.iconbtn .count { position: absolute; top: -4px; right: -4px; background: #f59e0b; color: #111; font-size: 11px; font-weight: 700; border-radius: 99px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; }
+.me { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold-l); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.me .who { line-height: 1.2; }
+.me .who small { color: #bbf7d0; display: block; font-size: 12px; }
+
+.layout { display: grid; grid-template-columns: 220px 1fr; }
+.nav { padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 58px; align-self: start; }
+.nav .count { margin-left: auto; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 1px 7px; }
+.me { cursor: pointer; border: 0; background: none; color: inherit; padding: 4px 6px; border-radius: 10px; }
+.me:hover { background: rgba(255,255,255,.08); }
+.nav button { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 9px 12px; border-radius: 10px; cursor: pointer; text-align: left; color: var(--ink-2); font-weight: 500; }
+.nav button:hover { background: #e9ece4; }
+.nav button.active { background: var(--brand-l); color: var(--brand-d); }
+.main { padding: 24px 28px 60px; min-width: 0; }
+
+@container (max-width: 760px) {
+  .layout { display: block; }
+  .nav { position: sticky; top: 58px; z-index: 15; flex-direction: row; overflow-x: auto; background: var(--bg); padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .nav button { white-space: nowrap; padding: 7px 10px; font-size: 14px; }
+  .main { padding: 16px 16px 48px; }
+  .brand small, .me .who { display: none; }
+  .topbar { padding: 10px 16px; }
+  .grid-2, .grid-3, .story { grid-template-columns: 1fr !important; }
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .tracker { flex-direction: column; align-items: stretch !important; }
+  .tracker .arrow { transform: rotate(90deg); align-self: center; }
+  .hide-sm { display: none !important; }
+  table.list td.hide-sm, table.list th.hide-sm { display: none; }
+  .doc-layout { grid-template-columns: 1fr !important; }
+}
+
+/* ---------- Building blocks ---------- */
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -.01em; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.card + .card { margin-top: 16px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stack > * + * { margin-top: 16px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: #fff; padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.btn:hover { background: #f8fafc; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.primary:hover { background: var(--brand-d); }
+.btn.danger { color: var(--red); border-color: #fecaca; }
+.btn.danger:hover { background: var(--red-l); }
+.btn.warn { color: var(--amber); border-color: #fde68a; }
+.btn.warn:hover { background: var(--amber-l); }
+.btn.big { padding: 12px 18px; font-size: 16px; }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.pill.in_review { background: var(--blue-l); color: var(--blue); }
+.pill.approved { background: var(--brand-l); color: var(--brand-d); }
+.pill.returned { background: var(--amber-l); color: var(--amber); }
+.pill.rejected { background: var(--red-l); color: var(--red); }
+.pill.neutral { background: #f1f5f9; color: var(--ink-2); }
+.pill.restricted { background: #f3e8ff; color: #7e22ce; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.tile .n { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.tile .l { color: var(--muted); font-size: 13px; }
+.empty { text-align: center; color: var(--muted); padding: 24px 8px; }
+
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+table.list td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+table.list tr.click { cursor: pointer; }
+table.list tr.click:hover td { background: var(--brand-xl); }
+.ref { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+.wait-late { color: var(--red); font-weight: 600; }
+
+label.f { display: block; font-weight: 600; font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
+label.f > input, label.f > select, label.f > textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 400; font-size: 15px; }
+label.f > textarea { min-height: 96px; resize: vertical; }
+label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px solid #86efac; border-color: var(--brand); }
+.hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+
+.typecard { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: var(--radius); padding: 16px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; }
+.typecard:hover { border-color: var(--brand); background: var(--brand-xl); }
+.typecard .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--brand-l); color: var(--brand-d); display: grid; place-items: center; flex: none; }
+.typecard b { display: block; }
+
+/* Route tracker */
+.tracker { display: flex; align-items: stretch; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.step { flex: 1; min-width: 130px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; font-size: 13px; }
+.step .r { font-weight: 700; font-size: 13px; }
+.step .h { color: var(--ink-2); }
+.step .t { color: var(--muted); font-size: 12px; }
+.step.done { border-color: #86efac; background: var(--brand-xl); }
+.step.current { border-color: var(--blue); background: var(--blue-l); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
+.step.returned { border-color: #fcd34d; background: var(--amber-l); }
+.step.rejected { border-color: #fca5a5; background: var(--red-l); }
+.tracker .arrow { align-self: center; color: #94a3b8; }
+
+.kv { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; }
+.kv dt { color: var(--muted); font-size: 13px; }
+.kv dd { margin: 0; }
+.doc-layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
+
+.audit { list-style: none; margin: 0; padding: 0; }
+.audit li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.audit li:last-child { border-bottom: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: #94a3b8; }
+.dot.approved, .dot.issued { background: var(--brand); }
+.dot.returned { background: #f59e0b; }
+.dot.rejected { background: var(--red); }
+.dot.submitted, .dot.resubmitted { background: var(--blue); }
+
+.attach { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; }
+.attach + .attach { margin-top: 6px; }
+.bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; flex: 1; min-width: 60px; }
+.bar > span { display: block; height: 100%; background: var(--brand); transition: width .2s; }
+.bar.paused > span { background: #f59e0b; }
+
+.paper { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 22px 26px; font-family: Georgia, "Times New Roman", serif; font-size: 15.5px; line-height: 1.7; }
+.paper mark { background: #fde68a; padding: 0 2px; border-radius: 3px; }
+.comment { border-left: 3px solid #f59e0b; background: #fffbeb; padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: 13px; }
+.comment + .comment { margin-top: 8px; }
+.comment q { display: block; color: var(--muted); font-style: italic; margin-bottom: 4px; }
+.vtabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.vtabs button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.vtabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+.notice.green { background: var(--brand-l); color: var(--brand-d); }
+.notice.amber { background: var(--amber-l); color: #78350f; }
+.notice.red { background: var(--red-l); color: #7f1d1d; }
+.notice.blue { background: var(--blue-l); color: #1e3a8a; }
+.notice.purple { background: #f3e8ff; color: #581c87; }
+
+/* Story screen */
+.hero { background: linear-gradient(135deg, var(--brand-d), #1f7a45); color: #fff; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+.hero h1 { font-size: 30px; color: #fff; }
+.hero p { color: #dcfce7; max-width: 720px; margin: 8px 0 18px; }
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.journey { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: j; }
+.journey li { position: relative; padding: 8px 0 8px 38px; counter-increment: j; }
+.journey li::before { content: counter(j); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.journey.paper-way li::before { background: #fee2e2; color: var(--red); }
+.journey.edocs-way li::before { background: var(--brand-l); color: var(--brand-d); }
+.big-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.big-stats div { flex: 1; min-width: 100px; border-radius: 10px; padding: 10px 12px; }
+.big-stats b { display: block; font-size: 22px; }
+.big-stats.bad div { background: #fef2f2; color: #7f1d1d; }
+.big-stats.good div { background: var(--brand-xl); color: var(--brand-d); }
+.module { display: flex; flex-direction: column; gap: 6px; }
+.module .num { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .06em; }
+.module p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+
+/* Route editor */
+.route { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 8px 6px 12px; font-size: 14px; font-weight: 600; }
+.chip.fixed { background: #f1f5f9; color: var(--muted); padding-right: 12px; }
+.chip button { border: 0; background: #f1f5f9; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
+.chip button:hover { background: #e2e8f0; }
+.chip button svg { width: 14px; height: 14px; }
+
+/* Bars (reports) */
+.hbar { display: grid; grid-template-columns: 190px 1fr 70px; gap: 10px; align-items: center; font-size: 14px; padding: 6px 0; }
+.hbar .track { height: 12px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+.hbar .track span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.hbar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+/* Popover, modal, toasts */
+.popover { position: absolute; right: 16px; top: 58px; width: 360px; max-width: calc(100% - 32px); background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.15); z-index: 40; color: var(--ink); max-height: 460px; overflow: auto; }
+.popover .item { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: 14px; }
+.popover .item:hover { background: var(--brand-xl); }
+.popover h4 { margin: 0; padding: 10px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #f8fafc; }
+#modal .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 100; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px 12px; }
+#modal .dialog { background: #fff; border-radius: 14px; width: 100%; max-width: 860px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+#modal .dialog-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#modal .dialog-body { padding: 20px; background: #e5e7eb; border-radius: 0 0 14px 14px; overflow-x: auto; }
+#toasts { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: calc(100% - 32px); }
+.toast { background: #0b1220; color: #f1f5f9; padding: 12px 14px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); display: flex; align-items: center; gap: 12px; max-width: 440px; font-size: 14px; animation: tin .25s ease-out; }
+.toast.error { background: #7f1d1d; }
+.toast button { background: #22c55e; color: #052e16; border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+@keyframes tin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Sign-in ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-side { background: linear-gradient(160deg, #0f3d22, var(--brand) 60%, #1f7a45); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.login-side h1 { color: #fff; font-size: 34px; margin: 18px 0 10px; }
+.login-side p { color: #dcfce7; max-width: 440px; }
+.login-side ul { list-style: none; padding: 0; margin: 24px 0 0; color: #dcfce7; }
+.login-side li { display: flex; gap: 10px; align-items: center; padding: 6px 0; }
+.login-main { display: grid; place-items: center; padding: 32px 20px; background: #fff; }
+.login-card { width: 100%; max-width: 380px; }
+.login-card h2 { font-size: 24px; margin-bottom: 4px; }
+.pw { position: relative; }
+.pw button { position: absolute; right: 8px; bottom: 8px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
+.form-error { background: var(--red-l); color: #7f1d1d; padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
+.demo-accounts { margin-top: 22px; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 4px 12px; }
+.demo-accounts summary { cursor: pointer; padding: 8px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.demo-accounts button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 7px 4px; border-top: 1px solid #f1f5f9; cursor: pointer; font-size: 13px; text-align: left; }
+.demo-accounts button:hover { background: var(--brand-xl); }
+@container (max-width: 760px) { .login { grid-template-columns: 1fr; } .login-side { padding: 28px 20px; } .login-side ul, .login-side .foot-note { display: none; } .login-side h1 { font-size: 24px; } }
+.public-top { background: var(--brand-d); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+.verify-ok { border: 2px solid #86efac; }
+.verify-bad { border: 2px solid #fca5a5; }
+#overlay { position: fixed; inset: 0; z-index: 250; background: rgba(255,255,255,.85); display: none; place-items: center; font-weight: 600; color: var(--brand-d); }
+#overlay.on { display: grid; }
+.spinner { width: 34px; height: 34px; border: 3px solid var(--brand-l); border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.attach.click { cursor: pointer; }
+.attach.click:hover { border-color: var(--brand); background: var(--brand-xl); }
+.preview-frame { width: 100%; height: 70vh; border: 0; background: #fff; border-radius: 8px; }
+.preview-img { max-width: 100%; display: block; margin: 0 auto; border-radius: 8px; }
+.menu { position: absolute; right: 16px; top: 58px; width: 260px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.15); z-index: 40; overflow: hidden; }
+.menu .head { padding: 14px; border-bottom: 1px solid var(--line); }
+.menu button { display: flex; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 11px 14px; cursor: pointer; text-align: left; }
+.menu button:hover { background: var(--brand-xl); }
+
+/* ---------- Issued letter (A4-ish) ---------- */
+.letter { position: relative; width: 794px; min-height: 1080px; margin: 0 auto; background: #fff; padding: 48px 64px 40px; font-family: Georgia, "Times New Roman", serif; color: #111; font-size: 15px; line-height: 1.6; overflow: hidden; }
+.letter .watermark { position: absolute; inset: 0; display: grid; place-items: center; font: 700 120px/1 system-ui, sans-serif; color: rgba(22,101,52,.05); transform: rotate(-30deg); pointer-events: none; letter-spacing: .1em; }
+.letter .lh { display: flex; align-items: center; gap: 18px; }
+.letter .lh .name { font: 800 22px/1.2 system-ui, sans-serif; color: var(--brand-d); letter-spacing: .02em; }
+.letter .lh .addr { font: 13px/1.4 system-ui, sans-serif; color: #444; }
+.letter .lh-bar { height: 4px; background: linear-gradient(90deg, var(--brand-d) 70%, #ca8a04 70%); margin: 14px 0 22px; }
+.letter .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 18px; }
+.letter h3.subject { text-align: left; text-decoration: underline; font-size: 15px; text-transform: uppercase; margin: 18px 0 12px; }
+.letter .signrow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; }
+.letter .sig { font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; font-size: 30px; color: #1e3a8a; line-height: 1; margin-bottom: 4px; }
+.letter .chain { margin-top: 28px; border-top: 1px solid #ddd; padding-top: 10px; font: 12px/1.6 system-ui, sans-serif; color: #444; }
+.letter .foot { display: flex; gap: 14px; align-items: center; margin-top: 18px; font: 11.5px/1.5 system-ui, sans-serif; color: #555; }
+.letter .sample-tag { position: absolute; top: 14px; right: 18px; font: 700 10px/1 system-ui, sans-serif; letter-spacing: .1em; color: #b91c1c; border: 1px solid #fca5a5; padding: 4px 6px; border-radius: 4px; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body * { visibility: hidden !important; }
+  #modal .letter, #modal .letter * { visibility: visible !important; }
+  #modal .backdrop { position: static; background: none; padding: 0; }
+  #modal .dialog-body { background: none; padding: 0; }
+  #modal .letter { position: absolute; left: 0; top: 0; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="demo"></div>
+<div id="overlay"><div><div class="spinner"></div><span id="overlayText">Signing in…</span></div></div>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+'use strict';
+/*
+ * FCFI eDocs: clickable pitch prototype for the Arthurite × FCFI proposal.
+ * Everything runs in this one file, offline. State is kept in localStorage so
+ * a refresh mid-demo loses nothing; "Reset demo" restores the seed data.
+ * All people, documents and figures are fictitious sample data.
+ */
+
+// ===================== Configuration =====================
+const STORAGE_KEY = 'fcfi-edocs-demo';
+const STATE_VERSION = 4;
+// Test password shared by every fictitious demo account (shown on the sign-in screen).
+const DEMO_PASSWORD = 'fcfi2026';
+const SIGN_IN_DELAY_MS = 600;            // brief pause so switching accounts reads as a real sign-in
+const HOUR = 3600 * 1000;
+const DAY = 24 * HOUR;
+const LATE_WAIT_MS = 48 * HOUR;          // waits longer than this are shown in red
+const DOC_YEAR = 2026;
+const MAX_VISIBLE_TOASTS = 3;            // keeps the screen readable if the presenter clicks quickly
+const COLLEGE_NAME = 'Federal College of Forestry, Ibadan';
+const COLLEGE_ADDRESS = 'Jericho GRA, Ibadan, Oyo State';
+
+const ROLE_LABELS = {
+  staff: 'Staff', hod: 'Head of Department', adviser: 'Level Adviser', registry: 'Registry',
+  bursary: 'Bursary', apc: 'Appointments & Promotions Committee', dpa: 'Deputy Provost (Academic)',
+  provost: 'Provost', admin: 'ICT Administrator', student: 'Student',
+};
+const SHORT_ROLE = { hod: 'HOD', adviser: 'Level Adviser', registry: 'Registry', bursary: 'Bursary', apc: 'A&P Committee', dpa: 'Deputy Provost (Acad.)', provost: 'Provost' };
+const APPROVER_ROLES = ['adviser', 'hod', 'registry', 'bursary', 'apc', 'dpa', 'provost'];
+// Roles that may browse the whole (non-restricted) archive.
+const ARCHIVE_WIDE_ROLES = ['provost', 'registry', 'admin'];
+
+const LEAVE_TYPES = ['Annual leave', 'Casual leave', 'Sick leave', 'Study leave', 'Maternity leave'];
+const LEAVE_TYPES_THAT_USE_BALANCE = ['Annual leave'];
+const PETITION_CATEGORIES = ['Missing or wrong result', 'Course registration', 'School fees', 'Hostel / welfare', 'Other'];
+const MEMO_AUDIENCES = ['Named staff', 'My department', 'Whole college'];
+const DEPARTMENT_SIZES = { 'Forestry Technology': 14, 'Whole college': 412 };
+
+const STATUS_LABELS = { in_review: 'In review', approved: 'Approved', returned: 'Returned', rejected: 'Rejected' };
+const ACTION_LABELS = {
+  submitted: 'Submitted', approved: 'Approved', returned: 'Returned with comments', rejected: 'Rejected',
+  resubmitted: 'Resubmitted', issued: 'Issued on letterhead & locked', commented: 'Commented', reminder: 'Reminder sent',
+};
+
+// ===================== Icons =====================
+const ICON_PATHS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  settings: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
+  clip: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  printer: '<path d="M6 9V3h12v6"/><path d="M6 18H4v-7h16v7h-2"/><path d="M6 14h12v7H6z"/>',
+  send: '<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  leave: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  memo: '<path d="M4 4h16v12H8l-4 4z"/>',
+  money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  stack: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  student: '<path d="M22 9 12 4 2 9l10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".8"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
+const icon = (name, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${ICON_PATHS[name] || ''}</svg>`;
+
+// Placeholder crest (not the college's real crest). Swap with the official one when supplied.
+function crestSvg(size = 40) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="Placeholder crest">
+    <circle cx="32" cy="32" r="31" fill="#14532d"/><circle cx="32" cy="32" r="26" fill="none" stroke="#ca8a04" stroke-width="2"/>
+    <path d="M32 12 20 30h7l-9 12h11v10h6V42h11l-9-12h7z" fill="#dcfce7"/></svg>`;
+}
+
+// ===================== Seed data =====================
+function seedUsers() {
+  return [
+    { id: 'u1', loginId: 'FCFI/STF/0412', name: 'Mrs. Adebola Ogunleye', title: 'Lecturer II', dept: 'Forestry Technology', role: 'staff', leave: { entitled: 30, used: 8 } },
+    { id: 'u2', loginId: 'FCFI/STF/0118', name: 'Dr. Kunle Adeyemi', title: 'Head of Department', dept: 'Forestry Technology', role: 'hod', leave: { entitled: 30, used: 4 } },
+    { id: 'u3', loginId: 'FCFI/STF/0057', name: 'Mr. Tunde Alabi', title: 'Deputy Registrar (Establishment)', dept: 'Registry', role: 'registry', leave: { entitled: 30, used: 0 } },
+    { id: 'u4', loginId: 'FCFI/STF/0031', name: 'Mrs. Ngozi Eze', title: 'Bursar', dept: 'Bursary', role: 'bursary', leave: { entitled: 30, used: 0 } },
+    { id: 'u5', loginId: 'FCFI/STF/0001', name: 'Dr. Funmilayo Bakare', title: 'Provost', dept: "Provost's Office", role: 'provost', leave: { entitled: 30, used: 0 } },
+    { id: 'u6', loginId: 'FCFI/STF/0386', name: 'Mr. Femi Oladipo', title: 'Level Adviser, ND II', dept: 'Forestry Technology', role: 'adviser', leave: { entitled: 30, used: 12 } },
+    { id: 'u7', loginId: 'FCFI/STF/0009', name: 'Dr. Halima Musa', title: 'Deputy Provost (Academic)', dept: "Provost's Office", role: 'dpa', leave: { entitled: 30, used: 0 } },
+    { id: 'u11', loginId: 'FCFI/STF/0022', name: 'Prof. Ibrahim Danladi', title: 'Chair, A&P Committee', dept: 'Committees', role: 'apc', leave: { entitled: 30, used: 0 } },
+    { id: 'u10', loginId: 'FCFI/STF/0240', name: 'Mr. Bayo Adekunle', title: 'Senior Lecturer', dept: 'Forestry Technology', role: 'staff', leave: { entitled: 30, used: 5 } },
+    { id: 'u8', loginId: 'FCFI/ND/24/0137', name: 'Chinedu Okafor', title: 'Student, ND II Forestry Technology', dept: 'Forestry Technology', role: 'student', matric: 'FCFI/ND/24/0137' },
+    { id: 'u9', loginId: 'FCFI/STF/0501', name: 'Mr. Segun Ajayi', title: 'ICT Administrator', dept: 'ICT Center', role: 'admin', leave: { entitled: 30, used: 0 } },
+  ];
+}
+
+function seedDocTypes() {
+  return {
+    leave: { label: 'Leave Request', code: 'LV', icon: 'leave', submitters: 'staff', route: ['hod', 'registry', 'provost'], blurb: 'Annual, casual, sick or study leave with your balance shown.' },
+    memo: { label: 'Memo', code: 'MM', icon: 'memo', submitters: 'staff', route: ['hod'], blurb: 'To named people, your department or the whole college.' },
+    requisition: { label: 'Requisition', code: 'RQ', icon: 'money', submitters: 'staff', route: ['hod', 'bursary', 'provost'], blurb: 'Amount and budget line, with a Bursary check.' },
+    paper: { label: 'Paper for Review', code: 'PR', icon: 'pen', submitters: 'staff', route: ['hod'], blurb: 'Upload a draft; reviewers comment on the text itself.' },
+    promotion: { label: 'Promotion File', code: 'PF', icon: 'stack', submitters: 'staff', route: ['hod', 'apc', 'registry', 'provost'], restricted: true, blurb: 'Many attachments routed as one confidential bundle.' },
+    petition: { label: 'Student Petition', code: 'SP', icon: 'student', submitters: 'student', route: ['adviser', 'hod', 'dpa'], blurb: 'Students submit and track petitions from their phone.' },
+  };
+}
+
+function seedBudgetLines() {
+  return [
+    { id: 'BL-01', label: 'Teaching & laboratory consumables', balance: 1200000 },
+    { id: 'BL-02', label: 'ICT equipment & maintenance', balance: 3500000 },
+    { id: 'BL-03', label: 'Field trips & nursery operations', balance: 850000 },
+    { id: 'BL-04', label: 'Office stationery', balance: 240000 },
+  ];
+}
+
+// Local-calendar YYYY-MM-DD (toISOString would shift the day for timezones ahead of UTC, e.g. Lagos).
+const toLocalIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoDaysFromNow = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return toLocalIso(d); };
+
+const PAPER_V1 = `Effect of Seed Pre-treatment on the Germination of Khaya senegalensis in Nursery Conditions
+
+Abstract. This study examined how three pre-treatment methods affect the germination of Khaya senegalensis (African mahogany) seeds raised in the college nursery. Seeds were soaked in cold water, hot water, or left untreated, and germination was observed for 28 days.
+
+Methodology. A total of 300 seeds were sown in polythene pots filled with topsoil. We collected data every few days and compared the treatments using averages.
+
+Results. Cold-water soaking for 24 hours gave the highest germination at 78%, followed by untreated seeds at 61% and hot-water soaking at 34%.
+
+Conclusion. Cold-water soaking is recommended for nursery practitioners raising Khaya senegalensis.`;
+
+const PAPER_V1_COMMENTS = [
+  { atH: 50, byId: 'u2', quote: 'We collected data every few days and compared the treatments using averages', text: 'State the exact observation interval and use ANOVA with a mean separation test, not just averages.' },
+  { atH: 50, byId: 'u2', quote: '300 seeds', text: 'How many replicates per treatment? Describe the experimental design (CRD?).' },
+];
+
+function seedDocSpecs() {
+  return [
+    { id: 'D1', type: 'leave', ownerId: 'u1', status: 'approved', title: 'Casual leave, 3 days',
+      fields: { leaveType: 'Casual leave', start: isoDaysFromNow(-24), end: isoDaysFromNow(-22), days: 3, address: 'Plot 14, Akobo Estate, Ibadan', reliever: 'Mr. Bayo Adekunle' },
+      history: [[24 * 26, 'u1', 'submitted'], [24 * 25, 'u2', 'approved', 'Recommended.'], [24 * 25 - 5, 'u3', 'approved', 'Leave records checked.'], [24 * 24 - 2, 'u5', 'approved', 'Approved.'], [24 * 24 - 2, 'u5', 'issued']] },
+    { id: 'D2', type: 'requisition', ownerId: 'u1', title: 'Laboratory glassware and reagents for Wood Science practicals',
+      fields: { item: 'Laboratory glassware and reagents for Wood Science practicals', amount: 385000, budgetLine: 'BL-01', justification: 'Current glassware is broken or incomplete for the HND I practical class of 46 students.' },
+      attachments: [{ name: 'Quotation_LabSupplies.pdf', size: 182000 }],
+      history: [[52, 'u1', 'submitted'], [30, 'u2', 'approved', 'Needed for HND practicals this semester.']] },
+    { id: 'D3', type: 'petition', ownerId: 'u8', title: 'Missing CA score for FOT 213',
+      fields: { category: 'Missing or wrong result', course: 'FOT 213 Forest Mensuration', details: 'My continuous assessment score for FOT 213 is missing from the released result, although I wrote both tests and submitted all practical reports.' },
+      attachments: [{ name: 'CA_Test_Script_Photo.jpg', size: 940000 }],
+      history: [[30, 'u8', 'submitted'], [22, 'u6', 'approved', 'Student attended all classes; the score appears to have been omitted.']] },
+    { id: 'D4', type: 'paper', ownerId: 'u1', status: 'returned', title: 'Seed pre-treatment and germination of Khaya senegalensis',
+      body: PAPER_V1, comments: PAPER_V1_COMMENTS,
+      history: [[80, 'u1', 'submitted'], [50, 'u2', 'returned', 'Good draft. Please address my comments on the methodology before I clear it.']] },
+    { id: 'D5', type: 'promotion', ownerId: 'u10', title: 'Promotion: Senior Lecturer to Principal Lecturer',
+      fields: { currentRank: 'Senior Lecturer', proposedRank: 'Principal Lecturer', yearsInRank: 4 },
+      attachments: [{ name: 'Curriculum_Vitae.pdf', size: 420000 }, { name: 'Publications_List.pdf', size: 210000 }, { name: 'Appointment_Letter.pdf', size: 150000 }, { name: 'Last_Promotion_Letter.pdf', size: 160000 }, { name: 'APER_Forms_2023-2025.pdf', size: 1300000 }, { name: 'Evidence_of_Publications.zip', size: 8400000 }],
+      history: [[120, 'u10', 'submitted'], [96, 'u2', 'approved', 'Strongly recommended. Candidate meets the publication requirement.']] },
+    { id: 'D6', type: 'memo', ownerId: 'u1', status: 'approved', title: 'Field trip to Olokemeji Forest Reserve',
+      fields: { audience: 'My department', subject: 'Field trip to Olokemeji Forest Reserve', body: 'This is to inform all staff that ND II students will undertake a field trip to Olokemeji Forest Reserve. Staff with classes on that day should arrange make-up sessions.' },
+      history: [[200, 'u1', 'submitted'], [190, 'u2', 'approved', 'Approved for circulation.'], [190, 'u2', 'issued']] },
+    { id: 'D7', type: 'leave', ownerId: 'u10', title: 'Annual leave, 10 days',
+      fields: { leaveType: 'Annual leave', start: isoDaysFromNow(14), end: isoDaysFromNow(27), days: 10, address: '22 Ring Road, Ibadan', reliever: 'Mrs. Adebola Ogunleye' },
+      history: [[40, 'u10', 'submitted'], [26, 'u2', 'approved', 'Recommended.']] },
+    { id: 'D8', type: 'requisition', ownerId: 'u10', status: 'approved', title: 'Seedling trays for the college nursery',
+      fields: { item: 'Seedling trays for the college nursery (200 units)', amount: 160000, budgetLine: 'BL-03', justification: 'Replacement of damaged trays before the planting season.' },
+      history: [[24 * 12, 'u10', 'submitted'], [24 * 11, 'u2', 'approved'], [24 * 10, 'u4', 'approved', 'Funds available on BL-03.'], [24 * 10 - 3, 'u5', 'approved', 'Approved.'], [24 * 10 - 3, 'u5', 'issued']] },
+    { id: 'D9', type: 'petition', ownerId: 'u8', status: 'approved', title: 'Late course registration',
+      fields: { category: 'Course registration', course: 'All first-semester courses', details: 'I could not complete course registration before the deadline because of a portal payment error. Evidence of payment is attached.' },
+      attachments: [{ name: 'Payment_Receipt.pdf', size: 95000 }],
+      history: [[24 * 30, 'u8', 'submitted'], [24 * 29, 'u6', 'approved'], [24 * 28, 'u2', 'approved'], [24 * 27, 'u7', 'approved', 'Late registration approved. Student to complete registration within 7 days.'], [24 * 27, 'u7', 'issued']] },
+    { id: 'D11', type: 'leave', ownerId: 'u6', title: 'Annual leave, 5 days',
+      fields: { leaveType: 'Annual leave', start: isoDaysFromNow(9), end: isoDaysFromNow(15), days: 5, address: '5 Oke-Ado Road, Ibadan', reliever: 'Mr. Bayo Adekunle' },
+      history: [[60, 'u6', 'submitted'], [50, 'u2', 'approved'], [28, 'u3', 'approved', 'Balance verified: 18 days remaining.']] },
+  ];
+}
+
+function makeRef(code, seq) { return `FCFI/${code}/${DOC_YEAR}/${String(seq).padStart(4, '0')}`; }
+
+// Turns a compact seed spec (with "hours ago" history) into a full document record.
+function buildSeedDoc(spec, docTypes, seq, now) {
+  const type = docTypes[spec.type];
+  const route = [...type.route];
+  const audit = spec.history.map(([hoursAgo, byId, action, note]) => ({ at: now - hoursAgo * HOUR, byId, action, note: note || '' }));
+  const approvals = [];
+  let step = 0;
+  for (const entry of audit) {
+    if (entry.action === 'approved') { entry.role = route[step]; approvals.push({ role: route[step], byId: entry.byId, at: entry.at }); step++; }
+    else if (entry.action === 'returned' || entry.action === 'rejected') { entry.role = route[step]; }
+  }
+  const status = spec.status || 'in_review';
+  const lastAt = audit[audit.length - 1].at;
+  const createdAt = audit[0].at;
+  return {
+    id: spec.id, ref: makeRef(type.code, seq), type: spec.type, title: spec.title, ownerId: spec.ownerId,
+    createdAt, status, route, stepIndex: status === 'approved' ? route.length - 1 : Math.min(step, route.length - 1),
+    stepStartedAt: lastAt, completedAt: status === 'approved' ? lastAt : null,
+    fields: spec.fields || {}, attachments: spec.attachments || [],
+    versions: [{ n: 1, at: createdAt, body: spec.body || '' }],
+    comments: (spec.comments || []).map((c, i) => ({ id: `C${spec.id}${i}`, version: 1, byId: c.byId, at: now - c.atH * HOUR, quote: c.quote, text: c.text })),
+    audit, approvals,
+  };
+}
+
+function buildSeedState() {
+  const now = Date.now();
+  const docTypes = seedDocTypes();
+  let seq = 30;
+  const docs = seedDocSpecs().map(spec => buildSeedDoc(spec, docTypes, ++seq, now));
+  return {
+    version: STATE_VERSION, currentUserId: null, view: 'login', param: null, phone: false, weakNetwork: true,
+    seq, users: seedUsers(), docTypes, budgetLines: seedBudgetLines(), delegations: {}, docs,
+  };
+}
+
+// ===================== State =====================
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const saved = JSON.parse(raw); if (saved.version === STATE_VERSION) return saved; }
+  } catch (e) { /* storage unavailable: fall back to seed */ }
+  return buildSeedState();
+}
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* demo still works without storage */ } }
+
+let state = loadState();
+const ui = { bellOpen: false, menuOpen: false, demoOpen: false, loginError: '', loginId: '', uploads: [], uploadTimer: null, paperVersion: null };
+
+// ===================== Helpers =====================
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const userById = (id) => state.users.find(u => u.id === id);
+const me = () => userById(state.currentUserId);
+const docById = (id) => state.docs.find(d => d.id === id);
+const initials = (name) => name.replace(/^(Mrs?|Dr|Prof|Ms)\.\s*/, '').split(/\s+/).map(p => p[0]).slice(0, 2).join('');
+const naira = (n) => '₦' + Number(n || 0).toLocaleString('en-NG');
+const fmtDate = (ts) => new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtDateTime = (ts) => `${fmtDate(ts)}, ${new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+const fmtIsoDate = (iso) => iso ? fmtDate(new Date(iso + 'T00:00').getTime()) : '';
+const fmtBytes = (b) => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+function fmtDuration(ms) {
+  if (ms < 60 * 1000) return 'just now';
+  if (ms < HOUR) return Math.round(ms / 60000) + ' min';
+  if (ms < 48 * HOUR) return Math.round(ms / HOUR) + ' h';
+  return Math.round(ms / DAY) + ' days';
+}
+const isStudent = (u) => u.role === 'student';
+const isApprover = (u) => APPROVER_ROLES.includes(u.role);
+const roleShort = (role) => SHORT_ROLE[role] || ROLE_LABELS[role] || role;
+
+function workingDaysBetween(startIso, endIso) {
+  if (!startIso || !endIso) return 0;
+  const day = new Date(startIso + 'T00:00'); const end = new Date(endIso + 'T00:00');
+  let count = 0;
+  while (day <= end) { const w = day.getDay(); if (w !== 0 && w !== 6) count++; day.setDate(day.getDate() + 1); }
+  return count;
+}
+function nextWorkingDayIso(iso) {
+  const day = new Date(iso + 'T00:00');
+  do { day.setDate(day.getDate() + 1); } while (day.getDay() === 0 || day.getDay() === 6);
+  return toLocalIso(day);
+}
+const leaveRemaining = (u) => u.leave ? u.leave.entitled - u.leave.used : 0;
+
+// Who currently holds a role's approval step, honouring "out of office" stand-ins.
+function holderFor(role) {
+  const standInId = state.delegations[role];
+  if (standInId) return userById(standInId);
+  return state.users.find(u => u.role === role);
+}
+const actingFor = (role) => state.delegations[role] ? state.users.find(u => u.role === role) : null;
+const currentRole = (doc) => doc.route[doc.stepIndex];
+const currentHolder = (doc) => doc.status === 'in_review' ? holderFor(currentRole(doc)) : null;
+const canAct = (doc, u) => doc.status === 'in_review' && currentHolder(doc)?.id === u.id;
+const waitingMs = (doc) => Date.now() - doc.stepStartedAt;
+
+function isMemoRecipient(doc, u) {
+  if (doc.type !== 'memo' || doc.status !== 'approved') return false;
+  if (doc.fields.audience === 'Whole college') return true;
+  return doc.fields.audience === 'My department' && u.dept === userById(doc.ownerId).dept;
+}
+// Role-based access: senders, people on the route, and (for non-restricted types) archive-wide roles.
+function canView(doc, u) {
+  if (doc.ownerId === u.id) return true;
+  if (doc.audit.some(a => a.byId === u.id)) return true;
+  if (currentHolder(doc)?.id === u.id) return true;
+  if (isMemoRecipient(doc, u)) return true;
+  if (state.docTypes[doc.type]?.restricted) return false;
+  return ARCHIVE_WIDE_ROLES.includes(u.role);
+}
+const awaitingFor = (u) => state.docs.filter(d => canAct(d, u)).sort((a, b) => a.stepStartedAt - b.stepStartedAt);
+const typesFor = (u) => Object.entries(state.docTypes).filter(([, t]) => isStudent(u) ? t.submitters === 'student' : t.submitters === 'staff');
+
+function addAudit(doc, action, note = '', role = null) {
+  doc.audit.push({ at: Date.now(), byId: state.currentUserId, action, note, role });
+}
+
+// ===================== Attachment storage =====================
+// Files live in IndexedDB (localStorage is too small for real files); an in-memory copy covers private windows.
+const FILE_DB_NAME = 'fcfi-edocs-files';
+const memoryFiles = {};
+function openFileStore(mode) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(FILE_DB_NAME, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('files');
+    request.onsuccess = () => resolve(request.result.transaction('files', mode).objectStore('files'));
+    request.onerror = () => reject(request.error);
+  });
+}
+async function storeFile(id, blob) {
+  memoryFiles[id] = blob;
+  try { (await openFileStore('readwrite')).put(blob, id); } catch (e) { /* memory copy is enough for this session */ }
+}
+async function getStoredFile(id) {
+  if (memoryFiles[id]) return memoryFiles[id];
+  try {
+    const store = await openFileStore('readonly');
+    return await new Promise(resolve => { const q = store.get(id); q.onsuccess = () => resolve(q.result || null); q.onerror = () => resolve(null); });
+  } catch (e) { return null; }
+}
+async function clearStoredFiles() {
+  for (const k of Object.keys(memoryFiles)) delete memoryFiles[k];
+  try { (await openFileStore('readwrite')).clear(); } catch (e) { /* nothing stored */ }
+}
+
+// Seeded documents have no real files, so we draw a believable sample on demand.
+async function makeSampleAttachment(name) {
+  if (/\.(jpe?g|png)$/i.test(name)) return makeSampleImage(name);
+  if (!/\.pdf$/i.test(name)) return new Blob([`Sample file "${name}" for the FCFI eDocs demo.`], { type: 'text/plain' });
+  const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.text(name.replace(/_/g, ' ').replace(/\.pdf$/i, ''), 20, 30);
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(150, 30, 30);
+  pdf.text('SAMPLE ATTACHMENT · FCFI eDocs demo · fictitious content', 20, 38);
+  pdf.setTextColor(60, 60, 60); pdf.setFontSize(11);
+  const lines = pdf.splitTextToSize('This page stands in for the file a user would attach in the live system: a scanned letter, a medical certificate, a quotation or a receipt. In the live system the original file is kept exactly as uploaded and travels with the document through every approval step.', 170);
+  pdf.text(lines, 20, 52);
+  for (let i = 0; i < 14; i++) { pdf.setFillColor(232, 236, 240); pdf.rect(20, 80 + i * 8, 170 - (i % 3) * 25, 3, 'F'); }
+  return pdf.output('blob');
+}
+function makeSampleImage(name) {
+  const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 1200;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, 0, 900, 1200);
+  ctx.fillStyle = '#1f2937'; ctx.font = 'bold 40px Georgia'; ctx.fillText(name.replace(/_/g, ' ').replace(/\.\w+$/, ''), 60, 110);
+  ctx.fillStyle = '#b91c1c'; ctx.font = '24px sans-serif'; ctx.fillText('Sample photo · FCFI eDocs demo', 60, 160);
+  ctx.fillStyle = '#cbd5e1'; for (let i = 0; i < 22; i++) ctx.fillRect(60, 230 + i * 40, 780 - (i % 4) * 90, 14);
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+}
+
+// ===================== Toasts & modal =====================
+function toast(message, options = {}) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (options.error ? ' error' : '');
+  el.innerHTML = `<span>${message}</span>` + (options.actionLabel ? `<button>${esc(options.actionLabel)}</button>` : '');
+  if (options.onAction) el.querySelector('button').onclick = () => { el.remove(); options.onAction(); };
+  const stack = document.getElementById('toasts');
+  stack.appendChild(el);
+  while (stack.children.length > MAX_VISIBLE_TOASTS) stack.firstElementChild.remove();
+  setTimeout(() => el.remove(), options.duration || (options.actionLabel ? 9000 : 4000));
+}
+function openModal(headHtml, bodyHtml) {
+  document.getElementById('modal').innerHTML = `<div class="backdrop" onclick="if(event.target===this)App.closeModal()"><div class="dialog"><div class="dialog-head">${headHtml}</div><div class="dialog-body">${bodyHtml}</div></div></div>`;
+}
+function closeModal() { document.getElementById('modal').innerHTML = ''; }
+
+// ===================== Demo controls (presenter only) =====================
+function renderDemoPanel() {
+  const signedIn = state.currentUserId;
+  const options = `<option value="" ${signedIn ? '' : 'selected'}>Signed out</option>` + state.users.map(u =>
+    `<option value="${u.id}" ${u.id === signedIn ? 'selected' : ''}>${esc(u.name)} · ${esc(u.role === 'staff' ? u.title : ROLE_LABELS[u.role])}</option>`).join('');
+  document.getElementById('demo').className = ui.demoOpen ? 'open' : '';
+  document.getElementById('demo').innerHTML = `
+    ${ui.demoOpen ? `<div class="panel">
+      <span class="label">Demo controls</span>
+      <button class="pbtn" onclick="App.go('story')">${icon('play')} Before / After overview</button>
+      <label class="small">Quick sign-in as<select onchange="App.switchUser(this.value)">${options}</select></label>
+      <button class="pbtn ${state.phone ? 'on' : ''}" onclick="App.togglePhone()">${icon('phone')} Phone view</button>
+      <button class="pbtn ${state.weakNetwork ? 'on' : ''}" onclick="App.toggleWeakNetwork()">${icon('wifi')} Weak network (uploads drop and resume)</button>
+      <button class="pbtn" onclick="App.resetDemo()">${icon('refresh')} Reset demo data</button>
+      <span class="fict">All people and records are fictitious.</span>
+      <span class="small" style="color:#64748b">Press <kbd>\`</kbd> to open or close this panel.</span>
+    </div>` : ''}
+    <button class="pill-btn" onclick="App.toggleDemo()">${icon('settings')} Demo</button>`;
+}
+
+// ===================== Sign-in & public pages =====================
+function loginView() {
+  const accounts = state.users.map(u => `<button type="button" onclick="App.fillDemo('${u.id}')"><span><b>${esc(u.name)}</b><br><span class="muted">${esc(u.role === 'staff' || u.role === 'student' ? u.title : ROLE_LABELS[u.role])}</span></span><span class="ref">${esc(u.loginId)}</span></button>`).join('');
+  return `<div class="login">
+    <div class="login-side">
+      <div class="row" style="gap:12px">${crestSvg(48)}<div><b>FCFI eDocs</b><div class="small" style="color:#bbf7d0">${COLLEGE_NAME}</div></div></div>
+      <div><h1>Document management &amp; approval</h1>
+        <p>Submit, approve and track college documents online. No printing, no carrying files between offices.</p>
+        <ul><li>${icon('send')} Leave, memos, requisitions and petitions</li><li>${icon('eye')} See where every document is</li><li>${icon('printer')} Issued on the college letterhead</li><li>${icon('shield')} Role-based access and a full audit trail</li></ul></div>
+      <div class="small foot-note" style="color:#bbf7d0">Need help? Contact the ICT Center.</div>
+    </div>
+    <div class="login-main"><div class="login-card">
+      <h2>Sign in</h2><p class="sub">Use your staff ID or matric number.</p>
+      ${ui.loginError ? `<div class="form-error">${esc(ui.loginError)}</div>` : ''}
+      <form onsubmit="App.login(event)" autocomplete="off">
+        <label class="f">Staff ID or matric number<input name="loginId" id="loginId" required value="${esc(ui.loginId)}" placeholder="e.g. FCFI/STF/0412"></label>
+        <label class="f pw">Password<input name="password" id="password" type="password" required><button type="button" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password'">Show</button></label>
+        <button class="btn primary big" style="width:100%;justify-content:center" type="submit">Sign in</button>
+      </form>
+      <p class="small muted" style="text-align:center;margin-top:14px">Forgot your password? Contact the ICT Center.<br><a href="#/verify">Verify an issued document</a></p>
+      <details class="demo-accounts"><summary>Demo accounts (password: ${DEMO_PASSWORD})</summary>${accounts}</details>
+    </div></div>
+  </div>`;
+}
+
+function publicPage(inner) {
+  return `<div class="public-top">${crestSvg(32)}<b>FCFI eDocs</b><span class="sp" style="flex:1"></span><a class="btn sm" href="#/${state.currentUserId ? 'home' : 'login'}">${state.currentUserId ? 'Back to eDocs' : 'Sign in'}</a></div><main class="main" style="max-width:720px;margin:0 auto">${inner}</main>`;
+}
+
+function verifyView() {
+  const ref = state.param || '';
+  const doc = ref ? state.docs.find(d => d.ref.toLowerCase() === ref.trim().toLowerCase()) : null;
+  let result = '';
+  if (ref && doc && doc.status === 'approved') {
+    const owner = userById(doc.ownerId);
+    result = `<div class="card verify-ok"><div class="notice green" style="margin-bottom:12px">${icon('check')} <b>Genuine document.</b> Issued by FCFI eDocs and unchanged since approval.</div>
+      <dl class="kv"><dt>Reference</dt><dd>${doc.ref}</dd><dt>Type</dt><dd>${esc(state.docTypes[doc.type].label)}</dd><dt>Issued to</dt><dd>${esc(owner.name)}</dd><dt>Issued on</dt><dd>${fmtDateTime(doc.completedAt)}</dd>
+      <dt>Approved by</dt><dd>${doc.approvals.map(a => `${esc(roleShort(a.role))}: ${esc(userById(a.byId).name)}`).join('<br>')}</dd></dl></div>`;
+  } else if (ref) {
+    result = `<div class="card verify-bad"><div class="notice red">${icon('x')} <span>No issued document has the reference <b>${esc(ref)}</b>. If someone gave you this document, contact the Registry.</span></div></div>`;
+  }
+  return publicPage(`<h1>Verify a document</h1><p class="sub">Scan the QR code on an issued letter, or type its reference number.</p>
+    <form class="card" style="margin-bottom:16px" onsubmit="event.preventDefault();App.go('verify', this.ref.value.trim())">
+      <label class="f">Reference number<input name="ref" required value="${esc(ref)}" placeholder="FCFI/LV/2026/0031"></label>
+      <button class="btn primary" type="submit">${icon('search')} Verify</button></form>${result}`);
+}
+
+// ===================== App chrome =====================
+function navItems(u) {
+  const items = [['home', 'home', 'Home'], ['new', 'plus', isStudent(u) ? 'Submit petition' : 'New request'], ['archive', 'archive', isStudent(u) ? 'My petitions' : 'Archive & search']];
+  if (isApprover(u) || u.role === 'admin') items.push(['reports', 'chart', 'Reports']);
+  if (u.role === 'admin') items.push(['admin', 'settings', 'Routes & settings']);
+  return items;
+}
+
+function topbarHtml(u) {
+  const count = awaitingFor(u).length;
+  return `<header class="topbar">
+    <a class="brand" href="#" onclick="App.go('home');return false;">${crestSvg(36)}<span><b>FCFI eDocs</b><small>${COLLEGE_NAME}</small></span></a>
+    <span class="sp"></span>
+    <button class="iconbtn" onclick="App.toggleBell()" aria-label="Notifications">${icon('bell')}${count ? `<span class="count">${count}</span>` : ''}</button>
+    <button class="me" onclick="App.toggleMenu()"><div class="avatar">${initials(u.name)}</div><div class="who" style="text-align:left"><b>${esc(u.name)}</b><small>${esc(u.title)}</small></div></button>
+  </header>${ui.bellOpen ? bellHtml(u) : ''}${ui.menuOpen ? userMenuHtml(u) : ''}`;
+}
+
+function userMenuHtml(u) {
+  return `<div class="menu"><div class="head"><b>${esc(u.name)}</b><div class="small muted">${esc(u.title)}<br>${esc(u.loginId)} · ${esc(ROLE_LABELS[u.role])}</div></div>
+    <button onclick="App.go('verify')">${icon('shield')} Verify a document</button>
+    <button onclick="App.signOut()">${icon('arrow')} Sign out</button></div>`;
+}
+
+function bellHtml(u) {
+  const awaiting = awaitingFor(u);
+  const updates = state.docs.filter(d => d.ownerId === u.id)
+    .flatMap(d => d.audit.filter(a => a.byId !== u.id).map(a => ({ d, a })))
+    .sort((x, y) => y.a.at - x.a.at).slice(0, 6);
+  return `<div class="popover">
+    <h4>Waiting for you (${awaiting.length})</h4>
+    ${awaiting.length ? awaiting.map(d => `<div class="item" onclick="App.openDoc('${d.id}')"><b>${esc(d.title)}</b><div class="small muted">${esc(state.docTypes[d.type].label)} · waiting ${fmtDuration(waitingMs(d))}</div></div>`).join('') : '<div class="item muted">Nothing waiting. You are up to date.</div>'}
+    <h4>Updates on your documents</h4>
+    ${updates.length ? updates.map(({ d, a }) => `<div class="item" onclick="App.openDoc('${d.id}')">${esc(userById(a.byId).name)} <b>${esc(ACTION_LABELS[a.action].toLowerCase())}</b> ${esc(d.title)}<div class="small muted">${fmtDateTime(a.at)}</div></div>`).join('') : '<div class="item muted">No updates yet.</div>'}
+  </div>`;
+}
+
+function render() {
+  const u = me();
+  document.body.classList.toggle('phone-mode', state.phone);
+  renderDemoPanel();
+  const root = document.getElementById('root');
+  if (state.view === 'story') { root.innerHTML = `<div id="shell"><main class="main" style="max-width:1200px;margin:0 auto">${storyView()}</main></div>`; return; }
+  if (state.view === 'verify') { root.innerHTML = `<div id="shell">${verifyView()}</div>`; return; }
+  if (!u || state.view === 'login') { root.innerHTML = `<div id="shell">${loginView()}</div>`; return; }
+  const inboxCount = awaitingFor(u).length;
+  const nav = navItems(u).map(([view, ic, label]) => `<button class="${state.view === view ? 'active' : ''}" onclick="App.go('${view}')">${icon(ic)} ${label}${view === 'home' && inboxCount ? `<span class="count">${inboxCount}</span>` : ''}</button>`).join('');
+  root.innerHTML = `<div id="shell">${topbarHtml(u)}
+    <div class="layout"><nav class="nav">${nav}</nav><main class="main">${viewHtml(u)}</main></div></div>`;
+  afterRender(u);
+}
+
+function viewHtml(u) {
+  switch (state.view) {
+    case 'story': return storyView();
+    case 'new': return newRequestView(u);
+    case 'doc': return docView(u);
+    case 'archive': return archiveView(u);
+    case 'reports': return reportsView();
+    case 'admin': return adminView();
+    default: return dashboardView(u);
+  }
+}
+
+// ===================== Story (before / after) =====================
+const MODULES = [
+  ['Digital approval workflow', 'Each document follows a route the college sets, with approve, reject or return at every step.', 'Change a route live', "App.demoJump('u9','admin')"],
+  ['Staff requests & paper review', 'Leave, memos and requisitions online. Supervisors comment on the draft itself.', 'Submit a leave request', "App.demoJump('u1','new','leave')"],
+  ['Student petition portal', 'Students submit and follow petitions through Level Adviser, HOD and academic management.', 'Open on a phone', "App.demoJump('u8','new','petition',true)"],
+  ['Letterheads, signatures & stamps', 'Approved documents are issued as PDFs on the college letterhead, signed and stamped.', 'See an issued letter', "App.demoLetter()"],
+  ['Archive & search', 'Find any approved document by type, person, date or keyword, limited by role.', 'Search the archive', "App.demoJump('u3','archive')"],
+  ['Security & audit trail', 'Role-based access, a record of every action that cannot be edited, and locked final documents.', 'Inspect an audit trail', "App.demoJump('u2','doc','D5')"],
+];
+
+function storyView() {
+  return `<section class="hero">
+      <div class="row" style="gap:14px">${crestSvg(52)}<div><div class="small" style="color:#bbf7d0;font-weight:600;letter-spacing:.06em">ARTHURITE INTEGRATED × FCFI</div><h1>Digital Document Management &amp; Approval</h1></div></div>
+      <p>Every leave request, memo, requisition, review paper, promotion file and student petition, submitted, approved and tracked online. No printing, no carrying files between offices.</p>
+      <button class="btn big" onclick="App.go('login')">${icon('play')} Open FCFI eDocs</button>
+    </section>
+    <div class="story">
+      <div class="card">
+        <h2>Today: on paper</h2>
+        <ol class="journey paper-way">
+          <li>Print the leave form and fill it by hand</li>
+          <li>Carry it to the HOD's office, wait for a signature</li>
+          <li>Carry it to the Registry, wait again</li>
+          <li>Wait for the Provost's signature</li>
+          <li>Letter typed, printed, carried back down</li>
+          <li>Filed in a cabinet, hard to find later</li>
+        </ol>
+        <div class="big-stats bad"><div><b>~10 days</b>to approve</div><div><b>3+</b>printouts</div><div><b>None</b>visibility</div></div>
+      </div>
+      <div class="card">
+        <h2>With FCFI eDocs</h2>
+        <ol class="journey edocs-way">
+          <li>Fill the form online, with your leave balance shown</li>
+          <li>The HOD gets it instantly and approves from a phone</li>
+          <li>Registry and Provost act as soon as it reaches them</li>
+          <li>You can see where it is and how long it has waited</li>
+          <li>Letter issued on the letterhead, signed and stamped</li>
+          <li>Archived and found again in seconds</li>
+        </ol>
+        <div class="big-stats good"><div><b>Same day</b>possible</div><div><b>0</b>printouts</div><div><b>Live</b>tracking</div></div>
+      </div>
+    </div>
+    <p class="small muted" style="margin:10px 2px 24px">“Today” figures are illustrative. In Phase 1 they will be replaced with FCFI's own measured times.</p>
+    <h2>The six parts of the proposal</h2>
+    <div class="grid-3">${MODULES.map(([title, text, cta, action], i) => `
+      <div class="card module"><span class="num">MODULE ${i + 1}</span><h3>${title}</h3><p>${text}</p>
+      <div><button class="btn sm" onclick="${action}">${cta} ${icon('arrow')}</button></div></div>`).join('')}
+    </div>`;
+}
+
+// ===================== Dashboard =====================
+function statusPill(doc) { return `<span class="pill ${doc.status}">${STATUS_LABELS[doc.status]}</span>`; }
+
+function whereIsIt(doc) {
+  if (doc.status === 'approved') return `Issued ${fmtDate(doc.completedAt)}`;
+  if (doc.status === 'rejected') return 'Closed';
+  if (doc.status === 'returned') return 'Back with sender';
+  const holder = currentHolder(doc);
+  return `${esc(roleShort(currentRole(doc)))}: ${esc(holder.name)}`;
+}
+
+function docRows(docs, { showOwner = false, showWait = false } = {}) {
+  if (!docs.length) return '<div class="empty">Nothing here yet.</div>';
+  return `<table class="list"><thead><tr><th>Document</th>${showOwner ? '<th class="hide-sm">From</th>' : ''}<th class="hide-sm">Where it is</th><th>${showWait ? 'Waiting' : 'Status'}</th></tr></thead><tbody>
+    ${docs.map(d => {
+      const late = waitingMs(d) > LATE_WAIT_MS;
+      return `<tr class="click" onclick="App.openDoc('${d.id}')">
+        <td><div class="row" style="gap:10px;flex-wrap:nowrap">${icon(state.docTypes[d.type].icon)}<div><b>${esc(d.title)}</b><div class="ref">${d.ref} · ${esc(state.docTypes[d.type].label)}</div></div></div></td>
+        ${showOwner ? `<td class="hide-sm">${esc(userById(d.ownerId).name)}</td>` : ''}
+        <td class="hide-sm small">${whereIsIt(d)}</td>
+        <td>${showWait ? `<span class="${late ? 'wait-late' : ''}">${icon('clock')} ${fmtDuration(waitingMs(d))}</span>` : statusPill(d)}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function delegationCard(u) {
+  if (!isApprover(u)) return '';
+  const standInId = state.delegations[u.role];
+  const candidates = state.users.filter(x => x.id !== u.id && x.role !== 'student' && x.role !== 'admin');
+  return `<div class="card"><h2>${icon('user')} Out of office</h2>
+    <p class="small muted" style="margin-top:-6px">Name a stand-in and documents at your step go to them until you return.</p>
+    <select class="btn" style="width:100%;font-weight:500" onchange="App.setDelegate('${u.role}', this.value)">
+      <option value="">I am available (no stand-in)</option>
+      ${candidates.map(c => `<option value="${c.id}" ${c.id === standInId ? 'selected' : ''}>${esc(c.name)} · ${esc(c.title)}</option>`).join('')}
+    </select></div>`;
+}
+
+function dashboardView(u) {
+  const mine = state.docs.filter(d => d.ownerId === u.id).sort((a, b) => b.createdAt - a.createdAt);
+  const awaiting = awaitingFor(u);
+  const actedFor = Object.entries(state.delegations).filter(([, id]) => id === u.id).map(([role]) => roleShort(role));
+  const tiles = [
+    ...(isApprover(u) || awaiting.length ? [[awaiting.length, 'Waiting for my action']] : []),
+    [mine.filter(d => d.status === 'in_review').length, 'My documents in progress'],
+    [mine.filter(d => d.status === 'returned').length, 'Returned to me'],
+    [mine.filter(d => d.status === 'approved').length, 'Approved & issued'],
+  ];
+  const leaveNote = u.leave && !isStudent(u) ? `<span class="pill neutral">${icon('leave')} Leave balance: ${leaveRemaining(u)} of ${u.leave.entitled} days</span>` : '';
+  return `<h1>Good day, ${esc(u.name.split(' ').slice(0, 2).join(' '))}</h1>
+    <p class="sub">${esc(u.title)}${u.matric ? ` · ${esc(u.matric)}` : ''} · ${esc(u.dept)} ${leaveNote}</p>
+    ${actedFor.length ? `<div class="notice purple" style="margin-bottom:16px">${icon('user')} You are standing in for: <b>${actedFor.join(', ')}</b>. Their documents are in your queue.</div>` : ''}
+    ${isStudent(u) ? `<div class="card" style="margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h2 style="margin:0">Have an issue with a result, registration or fees?</h2><p class="small muted" style="margin:4px 0 0">Submit a petition and follow it to the end. No need to visit offices.</p></div><button class="btn primary big" onclick="App.go('new','petition')">${icon('plus')} Submit a petition</button></div>` : ''}
+    <div class="grid-4" style="margin-bottom:16px">${tiles.map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
+    <div class="${isApprover(u) ? 'doc-layout' : ''}">
+      <div class="stack">
+        ${awaiting.length || isApprover(u) ? `<div class="card"><h2>Waiting for your action</h2>${docRows(awaiting, { showOwner: true, showWait: true })}</div>` : ''}
+        <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">${isStudent(u) ? 'My petitions' : 'My documents'}</h2>
+          <button class="btn sm primary" onclick="App.go('new')">${icon('plus')} New</button></div>${docRows(mine)}</div>
+      </div>
+      ${isApprover(u) ? `<div class="stack">${delegationCard(u)}</div>` : ''}
+    </div>`;
+}
+
+// ===================== New request =====================
+function newRequestView(u) {
+  const types = typesFor(u);
+  const chosen = state.param && state.docTypes[state.param] && types.some(([k]) => k === state.param) ? state.param : (types.length === 1 ? types[0][0] : null);
+  if (!chosen) {
+    return `<h1>New request</h1><p class="sub">Choose what you want to send. Each one follows its own approval route.</p>
+      <div class="grid-3">${types.map(([key, t]) => `<button class="typecard" onclick="App.go('new','${key}')"><span class="ic">${icon(t.icon || 'file')}</span><span><b>${esc(t.label)}</b><span class="small muted">${esc(t.blurb || '')}</span><span class="small" style="display:block;margin-top:6px;color:var(--brand)">${routeText(t.route)}</span></span></button>`).join('')}</div>`;
+  }
+  const t = state.docTypes[chosen];
+  return `<div class="row" style="margin-bottom:8px">${types.length > 1 ? `<button class="btn sm" onclick="App.go('new')">← All types</button>` : ''}</div>
+    <h1>${esc(t.label)}</h1>
+    <p class="sub">Route: ${routeText(t.route)}</p>
+    <div class="doc-layout">
+      <form class="card" id="newForm" onsubmit="App.submitNew(event,'${chosen}')">
+        ${formFieldsFor(chosen, u)}
+        <label class="f">Attachments <span class="hint">(optional; uploads resume if the connection drops)</span>
+          <input type="file" multiple onchange="App.pickFiles(this)"></label>
+        <div class="row small" style="margin:-6px 0 12px"><span class="muted">No file to hand?</span><button type="button" class="btn sm" onclick="App.addSampleFile()">${icon('clip')} Attach a sample file</button></div>
+        <div id="uploadList"></div>
+        <div class="row" style="margin-top:16px"><button class="btn primary big" type="submit">${icon('send')} Submit</button><span class="small muted">You can follow it on your home page.</span></div>
+      </form>
+      <div class="stack">${sidePanelFor(chosen, u)}</div>
+    </div>`;
+}
+
+function routeText(route) { return ['You', ...route.map(roleShort), 'Issued'].join(' → '); }
+
+function formFieldsFor(type, u) {
+  switch (type) {
+    case 'leave': return `
+      <label class="f">Type of leave<select name="leaveType" onchange="App.updateLeaveDays()">${LEAVE_TYPES.map(t => `<option>${t}</option>`).join('')}</select></label>
+      <div class="grid-2"><label class="f">Start date<input type="date" name="start" required value="${isoDaysFromNow(7)}" oninput="App.updateLeaveDays()"></label>
+      <label class="f">End date<input type="date" name="end" required value="${isoDaysFromNow(18)}" oninput="App.updateLeaveDays()"></label></div>
+      <div class="notice blue" id="leaveDays" style="margin:-4px 0 14px"></div>
+      <label class="f">Leave address<input name="address" required value="Plot 14, Akobo Estate, Ibadan"></label>
+      <label class="f">Colleague handling your duties<input name="reliever" value="Mr. Bayo Adekunle"></label>`;
+    case 'memo': return `
+      <label class="f">Send to<select name="audience">${MEMO_AUDIENCES.map(a => `<option ${a === 'My department' ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label class="f">Subject<input name="subject" required value="Departmental meeting on the new semester timetable"></label>
+      <label class="f">Message<textarea name="body" required>All staff of the department are invited to a meeting to review the draft timetable for the new semester. Please come with your course allocations.</textarea></label>`;
+    case 'requisition': return `
+      <label class="f">Item(s) requested<input name="item" required value="Two GPS receivers for forest inventory field work"></label>
+      <div class="grid-2"><label class="f">Amount (₦)<input type="number" name="amount" min="1" required value="540000"></label>
+      <label class="f">Budget line<select name="budgetLine">${state.budgetLines.map(b => `<option value="${b.id}" ${b.id === 'BL-02' ? 'selected' : ''}>${b.id} · ${esc(b.label)}</option>`).join('')}</select></label></div>
+      <label class="f">Justification<textarea name="justification" required>The two existing units are faulty. Students on the ND II forest inventory practical need working receivers for plot location.</textarea></label>`;
+    case 'paper': return `
+      <label class="f">Paper title<input name="title" required value="Growth performance of Gmelina arborea seedlings under different shade levels"></label>
+      <label class="f">Draft text <span class="hint">(in the live system you upload a Word or PDF file)</span><textarea name="body" style="min-height:220px" required>Abstract. This study assessed the early growth of Gmelina arborea seedlings under 0%, 25%, 50% and 75% shade in the college nursery over twelve weeks.
+
+Methodology. Seedlings were raised in polythene pots under shade nets. Height and collar diameter were measured fortnightly.
+
+Results. Seedlings under 25% shade recorded the highest mean height.</textarea></label>`;
+    case 'promotion': return `
+      <div class="notice purple" style="margin-bottom:14px">${icon('lock')} Promotion files are confidential. Only you and the people on the route can see this one.</div>
+      <div class="grid-2"><label class="f">Current rank<input name="currentRank" required value="${u.title}"></label>
+      <label class="f">Rank applied for<input name="proposedRank" required value="Principal Lecturer"></label></div>
+      <label class="f">Years in current rank<input type="number" name="yearsInRank" min="0" value="3"></label>
+      <p class="small muted" style="margin-top:-6px">Attach your CV, publications and APER forms below. They travel together as one bundle.</p>`;
+    case 'petition': return `
+      <label class="f">What is it about?<select name="category">${PETITION_CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></label>
+      <label class="f">Course (if any)<input name="course" value="FOT 221 Silviculture II"></label>
+      <label class="f">Subject<input name="subject" required value="Exam score recorded as absent"></label>
+      <label class="f">Details<textarea name="details" required>I wrote the FOT 221 examination but my result shows "ABS". My seat number was 47 in Hall B. Please investigate.</textarea></label>`;
+    default: return `
+      <label class="f">Subject<input name="subject" required></label>
+      <label class="f">Details<textarea name="details" required></textarea></label>`;
+  }
+}
+
+function sidePanelFor(type, u) {
+  if (type === 'leave') return `<div class="card"><h2>${icon('leave')} Your leave balance</h2><div class="tile" style="border:0;padding:0"><div class="n">${leaveRemaining(u)} days</div><div class="l">remaining of ${u.leave.entitled} for ${DOC_YEAR} (${u.leave.used} used)</div></div><p class="small muted">Only annual leave is deducted from this balance.</p></div>`;
+  if (type === 'requisition') return `<div class="card"><h2>${icon('money')} Budget lines</h2>${state.budgetLines.map(b => `<div class="row small" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>${b.id} · ${esc(b.label)}</span><b>${naira(b.balance)}</b></div>`).join('')}<p class="small muted">The Bursary checks the budget at its step.</p></div>`;
+  if (type === 'petition') return `<div class="card"><h2>${icon('eye')} You can follow it</h2><p class="small muted" style="margin:0">After you submit, you will see who has your petition and how long it has been with them. You get a notification at each step.</p></div>`;
+  return `<div class="card"><h2>${icon('shield')} Who will see this</h2><p class="small muted" style="margin:0">Only you and the people on its route. Every action is recorded in the audit trail.</p></div>`;
+}
+
+function readLeaveForm() {
+  const form = document.getElementById('newForm');
+  if (!form || !form.start) return null; // not the leave form
+  const start = form.start.value, end = form.end.value;
+  return { start, end, leaveType: form.leaveType.value, days: workingDaysBetween(start, end) };
+}
+
+function updateLeaveDays() {
+  const values = readLeaveForm(); const box = document.getElementById('leaveDays');
+  if (!values || !box) return;
+  const u = me();
+  const usesBalance = LEAVE_TYPES_THAT_USE_BALANCE.includes(values.leaveType);
+  const over = usesBalance && values.days > leaveRemaining(u);
+  box.className = 'notice ' + (over ? 'red' : 'blue');
+  box.innerHTML = values.days
+    ? `${icon('clock')} <span><b>${values.days} working days</b> (weekends excluded). Resume on ${fmtIsoDate(nextWorkingDayIso(values.end))}.${usesBalance ? ` Balance after: <b>${leaveRemaining(u) - values.days} days</b>.` : ''}${over ? ' This is more than your balance.' : ''}</span>`
+    : `${icon('clock')} Choose valid start and end dates.`;
+}
+
+// ---- Simulated uploads (shows the "resumes after a dropped connection" claim) ----
+const UPLOAD_STEP = 9, UPLOAD_TICK_MS = 120, DROP_AT_PERCENT = 55, DROP_PAUSE_MS = 1800;
+const SAMPLE_FILES = ['Supporting_Letter.pdf', 'Medical_Certificate.pdf', 'Scanned_Document.jpg', 'Evidence.pdf'];
+
+function addUpload(name, size, blob) {
+  const id = 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  storeFile(id, blob);
+  ui.uploads.push({ id, name, size, mime: blob.type, progress: 0, paused: false, dropped: false });
+  renderUploads(); startUploadTimer();
+}
+function startUploadTimer() {
+  if (ui.uploadTimer) return;
+  ui.uploadTimer = setInterval(() => {
+    let active = false;
+    for (const up of ui.uploads) {
+      if (up.progress >= 100 || up.paused) { active = active || up.paused; continue; }
+      active = true;
+      up.progress = Math.min(100, up.progress + UPLOAD_STEP);
+      if (state.weakNetwork && !up.dropped && up.progress >= DROP_AT_PERCENT) {
+        up.paused = true; up.dropped = true;
+        setTimeout(() => { up.paused = false; }, DROP_PAUSE_MS);
+      }
+    }
+    renderUploads();
+    if (!active) { clearInterval(ui.uploadTimer); ui.uploadTimer = null; }
+  }, UPLOAD_TICK_MS);
+}
+function renderUploads() {
+  const box = document.getElementById('uploadList');
+  if (!box) return;
+  box.innerHTML = ui.uploads.map(up => `<div class="attach">${icon('clip')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(up.name)} <span class="muted">${fmtBytes(up.size)}</span></span>
+    <div class="bar ${up.paused ? 'paused' : ''}"><span style="width:${up.progress}%"></span></div>
+    <span class="small ${up.paused ? '' : 'muted'}" style="width:150px;text-align:right">${up.paused ? 'Connection lost, resuming…' : up.progress >= 100 ? '✓ Uploaded' : up.progress + '%'}</span></div>`).join('');
+}
+
+// ===================== Document view =====================
+function trackerHtml(doc) {
+  const owner = userById(doc.ownerId);
+  const cells = [`<div class="step done"><div class="r">Submitted</div><div class="h">${esc(owner.name)}</div><div class="t">${fmtDateTime(doc.createdAt)}</div></div>`];
+  doc.route.forEach((role, i) => {
+    const approval = doc.approvals[i];
+    let cls = '', who = '', when = '';
+    if (approval) { cls = 'done'; who = userById(approval.byId).name; when = `✓ ${fmtDateTime(approval.at)}`; }
+    else if (i === doc.stepIndex && doc.status === 'in_review') {
+      const holder = holderFor(role), boss = actingFor(role);
+      cls = 'current'; who = holder.name + (boss ? ` (for ${boss.name})` : ''); when = `Has it now · ${fmtDuration(waitingMs(doc))}`;
+    } else if (i === doc.stepIndex && doc.status === 'returned') { cls = 'returned'; who = holderFor(role).name; when = 'Returned to sender'; }
+    else if (i === doc.stepIndex && doc.status === 'rejected') { cls = 'rejected'; who = holderFor(role).name; when = 'Rejected'; }
+    else { who = holderFor(role).name; when = 'Not yet'; }
+    cells.push(`<div class="step ${cls}"><div class="r">${esc(roleShort(role))}</div><div class="h">${esc(who)}</div><div class="t">${when}</div></div>`);
+  });
+  cells.push(`<div class="step ${doc.status === 'approved' ? 'done' : ''}"><div class="r">Issued</div><div class="h">On letterhead</div><div class="t">${doc.status === 'approved' ? '✓ ' + fmtDate(doc.completedAt) : 'Not yet'}</div></div>`);
+  return `<div class="tracker">${cells.join(`<span class="arrow">${icon('arrow')}</span>`)}</div>`;
+}
+
+function detailsHtml(doc) {
+  const f = doc.fields;
+  const rows = {
+    leave: [['Type of leave', f.leaveType], ['Dates', `${fmtIsoDate(f.start)} to ${fmtIsoDate(f.end)}`], ['Working days', f.days], ['Resumes', fmtIsoDate(f.end && nextWorkingDayIso(f.end))], ['Leave address', f.address], ['Handing over to', f.reliever]],
+    memo: [['Send to', f.audience], ['Subject', f.subject], ['Message', f.body]],
+    requisition: [['Item(s)', f.item], ['Amount', naira(f.amount)], ['Budget line', budgetLabel(f.budgetLine)], ['Justification', f.justification]],
+    promotion: [['Current rank', f.currentRank], ['Rank applied for', f.proposedRank], ['Years in rank', f.yearsInRank]],
+    petition: [['Category', f.category], ['Course', f.course], ['Details', f.details]],
+  }[doc.type] || [['Subject', f.subject], ['Details', f.details]];
+  return `<dl class="kv">${rows.filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
+function budgetLabel(id) { const b = state.budgetLines.find(x => x.id === id); return b ? `${b.id} · ${b.label}` : id; }
+
+function paperHtml(doc, u) {
+  const versionNo = ui.paperVersion && doc.versions.some(v => v.n === ui.paperVersion) ? ui.paperVersion : doc.versions[doc.versions.length - 1].n;
+  const version = doc.versions.find(v => v.n === versionNo);
+  const comments = doc.comments.filter(c => c.version === versionNo);
+  let body = esc(version.body);
+  for (const c of comments) { const q = esc(c.quote); if (q && body.includes(q)) body = body.replace(q, `<mark>${q}</mark>`); }
+  body = '<p>' + body.split(/\n{2,}/).join('</p><p>') + '</p>';
+  const reviewing = canAct(doc, u);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Draft</h2>
+      <div class="vtabs">${doc.versions.map(v => `<button class="${v.n === versionNo ? 'on' : ''}" onclick="App.showVersion(${v.n})">v${v.n}</button>`).join('')}</div></div>
+    <p class="small muted" style="margin-top:0">Version ${versionNo} of ${doc.versions.length} · uploaded ${fmtDateTime(version.at)}. Every round is kept, so nothing is reprinted.</p>
+    <div class="paper" id="paperBody">${body}</div></div>
+    <div class="card"><h2>Reviewer comments on v${versionNo} (${comments.length})</h2>
+      ${comments.length ? comments.map(c => `<div class="comment"><q>${esc(c.quote)}</q>${esc(c.text)}<div class="small muted">${esc(userById(c.byId).name)} · ${fmtDateTime(c.at)}</div></div>`).join('') : '<div class="empty small">No comments on this version.</div>'}
+      ${reviewing && versionNo === doc.versions.length ? `<form onsubmit="App.addComment(event,'${doc.id}')" style="margin-top:14px">
+        <label class="f">Selected text <span class="hint">(highlight words in the draft above)</span><input id="quoteInput" name="quote" placeholder="Highlight text in the draft…"></label>
+        <label class="f">Comment<textarea name="text" required placeholder="Your comment for the author"></textarea></label>
+        <button class="btn" type="submit">${icon('pen')} Add comment</button></form>` : ''}
+    </div>`;
+}
+
+function actionPanelHtml(doc, u) {
+  if (canAct(doc, u)) {
+    const role = currentRole(doc);
+    const boss = actingFor(role);
+    let extra = '';
+    if (doc.type === 'requisition' && role === 'bursary') {
+      const line = state.budgetLines.find(b => b.id === doc.fields.budgetLine);
+      const ok = line && line.balance >= doc.fields.amount;
+      extra = `<div class="notice ${ok ? 'green' : 'red'}" style="margin-bottom:12px">${icon('money')} <span>Budget check: ${esc(line?.label || '')}. Available <b>${naira(line?.balance)}</b>, requested <b>${naira(doc.fields.amount)}</b>. ${ok ? 'Funds available.' : 'Not enough funds.'}</span></div>`;
+    }
+    if (doc.type === 'leave' && role === 'registry') {
+      const owner = userById(doc.ownerId);
+      extra = `<div class="notice blue" style="margin-bottom:12px">${icon('leave')} <span>Leave record: ${esc(owner.name)} has <b>${leaveRemaining(owner)} days</b> annual leave left.</span></div>`;
+    }
+    return `<div class="card" style="border-color:var(--blue)"><h2>Your decision ${boss ? `<span class="pill restricted">for ${esc(boss.name)}</span>` : ''}</h2>${extra}
+      <label class="f">Comment <span class="hint">(needed if you return or reject)</span><textarea id="actionNote" placeholder="Optional for approval"></textarea></label>
+      <div class="row"><button class="btn primary" onclick="App.act('${doc.id}','approve')">${icon('check')} Approve</button>
+      <button class="btn warn" onclick="App.act('${doc.id}','return')">${icon('undo')} Return</button>
+      <button class="btn danger" onclick="App.act('${doc.id}','reject')">${icon('x')} Reject</button></div></div>`;
+  }
+  if (doc.status === 'returned' && doc.ownerId === u.id) {
+    const lastReturn = [...doc.audit].reverse().find(a => a.action === 'returned');
+    const reviseField = doc.type === 'paper'
+      ? `<label class="f">Revised draft (becomes v${doc.versions.length + 1})<textarea name="body" style="min-height:220px">${esc(revisedPaperSuggestion(doc))}</textarea></label>`
+      : `<label class="f">What did you change?<textarea name="note" required>Corrections made as requested.</textarea></label>`;
+    return `<div class="card" style="border-color:#f59e0b"><h2>${icon('undo')} Returned to you</h2>
+      <div class="comment" style="margin-bottom:12px">${esc(lastReturn?.note || '')}<div class="small muted">${esc(userById(lastReturn.byId).name)}</div></div>
+      <form onsubmit="App.resubmit(event,'${doc.id}')">${reviseField}<button class="btn primary" type="submit">${icon('send')} Resubmit</button></form></div>`;
+  }
+  if (doc.status === 'in_review' && doc.ownerId === u.id) {
+    return `<div class="card"><h2>${icon('clock')} Waiting</h2><p class="small" style="margin-top:0">With <b>${esc(currentHolder(doc).name)}</b> (${esc(roleShort(currentRole(doc)))}) for ${fmtDuration(waitingMs(doc))}.</p>
+      <button class="btn sm" onclick="App.remind('${doc.id}')">${icon('bell')} Send a reminder</button></div>`;
+  }
+  if (doc.status === 'approved') {
+    return `<div class="card" style="border-color:#86efac"><h2>${icon('lock')} Final and locked</h2><p class="small muted" style="margin-top:0">This document is approved and cannot be changed. Any change creates a new version that goes through approval again.</p>
+      <button class="btn primary" onclick="App.openLetter('${doc.id}')">${icon('printer')} View issued ${doc.type === 'memo' ? 'memo' : 'letter'}</button></div>`;
+  }
+  if (doc.status === 'rejected') {
+    const r = [...doc.audit].reverse().find(a => a.action === 'rejected');
+    return `<div class="card" style="border-color:#fca5a5"><h2>${icon('x')} Rejected</h2><div class="comment" style="border-color:var(--red);background:var(--red-l)">${esc(r?.note || '')}</div></div>`;
+  }
+  return '';
+}
+
+// Pre-fills a believable revision so the presenter doesn't have to type one live.
+function revisedPaperSuggestion(doc) {
+  const latest = doc.versions[doc.versions.length - 1].body;
+  return latest
+    .replace('We collected data every few days and compared the treatments using averages', 'Germination counts were taken every 2 days for 28 days. Data were analysed using one-way ANOVA and means were separated with Duncan\'s Multiple Range Test at p < 0.05')
+    .replace('300 seeds', '300 seeds (100 per treatment, in four replicates of 25 seeds, laid out in a Completely Randomised Design)');
+}
+
+function auditHtml(doc) {
+  return `<ul class="audit">${[...doc.audit].reverse().map(a => `<li><span class="dot ${a.action}"></span><div><b>${esc(ACTION_LABELS[a.action] || a.action)}</b>${a.role ? ` <span class="muted">as ${esc(roleShort(a.role))}</span>` : ''}<div>${esc(userById(a.byId).name)} · <span class="muted">${fmtDateTime(a.at)}</span></div>${a.note ? `<div class="muted">“${esc(a.note)}”</div>` : ''}</div></li>`).join('')}</ul>`;
+}
+
+function docView(u) {
+  const doc = docById(state.param);
+  if (!doc || !canView(doc, u)) return `<div class="card empty">${icon('lock')} <h2>You do not have access to this document</h2><p>Only the sender and the people on its route can open it.</p><button class="btn" onclick="App.go('home')">Back home</button></div>`;
+  const t = state.docTypes[doc.type];
+  const owner = userById(doc.ownerId);
+  return `<div class="row" style="margin-bottom:8px"><button class="btn sm" onclick="App.back()">← Back</button></div>
+    <div class="row" style="gap:8px;margin-bottom:4px"><span class="ref">${doc.ref}</span>${statusPill(doc)}<span class="pill neutral">${icon(t.icon)} ${esc(t.label)}</span>${t.restricted ? `<span class="pill restricted">${icon('lock')} Restricted</span>` : ''}</div>
+    <h1>${esc(doc.title)}</h1>
+    <p class="sub">From ${esc(owner.name)}, ${esc(owner.title)} · submitted ${fmtDateTime(doc.createdAt)}</p>
+    <div class="card" style="margin-bottom:16px"><h2>Where it is</h2>${trackerHtml(doc)}</div>
+    <div class="doc-layout">
+      <div class="stack">
+        ${doc.type === 'paper' ? paperHtml(doc, u) : `<div class="card"><h2>Details</h2>${detailsHtml(doc)}${doc.type === 'memo' && doc.status === 'approved' ? `<div class="notice green" style="margin-top:14px">${icon('send')} Delivered to ${esc(doc.fields.audience === 'Whole college' ? 'all staff' : userById(doc.ownerId).dept + ' department')} (${DEPARTMENT_SIZES[doc.fields.audience === 'Whole college' ? 'Whole college' : userById(doc.ownerId).dept] || 'named'} recipients)</div>` : ''}</div>`}
+        ${doc.attachments.length ? `<div class="card"><h2>${icon('clip')} ${doc.type === 'promotion' ? `Bundle: ${doc.attachments.length} files travelling together` : 'Attachments'}</h2>${doc.attachments.map((a, i) => `<div class="attach click" onclick="App.previewAttachment('${doc.id}',${i})" title="Preview">${icon('file')}<span style="flex:1">${esc(a.name)}</span><span class="muted">${fmtBytes(a.size)}</span>${icon('eye')}</div>`).join('')}</div>` : ''}
+      </div>
+      <div class="stack">
+        ${actionPanelHtml(doc, u)}
+        <div class="card"><h2>${icon('shield')} Audit trail</h2><p class="small muted" style="margin-top:-6px">Every action, who and when. This record cannot be edited.</p>${auditHtml(doc)}</div>
+      </div>
+    </div>`;
+}
+
+// ===================== Issued letter =====================
+function letterContent(doc) {
+  const f = doc.fields, owner = userById(doc.ownerId);
+  switch (doc.type) {
+    case 'leave': {
+      const bal = leaveRemaining(owner);
+      return { subject: `Approval of ${f.leaveType.toLowerCase()}`, paras: [
+        `I am directed to convey approval of your application for <b>${f.days} working days' ${esc(f.leaveType.toLowerCase())}</b> from ${fmtIsoDate(f.start)} to ${fmtIsoDate(f.end)}.`,
+        `Your leave address is recorded as ${esc(f.address)}. You are expected to resume duty on <b>${fmtIsoDate(nextWorkingDayIso(f.end))}</b>.`,
+        `${LEAVE_TYPES_THAT_USE_BALANCE.includes(f.leaveType) ? `Your remaining annual leave balance for ${DOC_YEAR} is ${bal} days. ` : ''}Please hand over your duties to ${esc(f.reliever || 'your Head of Department')} before you proceed.`,
+        'Please accept the assurance of the Provost\'s best wishes.'] };
+    }
+    case 'requisition': return { subject: 'Approval of requisition', paras: [
+      `Your requisition for <b>${esc(f.item)}</b> has been approved in the sum of <b>${naira(f.amount)}</b>, chargeable to budget line ${esc(budgetLabel(f.budgetLine))}.`,
+      'The Bursary is to process payment in line with the College\'s financial regulations. Please keep all receipts for retirement.'] };
+    case 'petition': {
+      const decision = [...doc.audit].reverse().find(a => a.action === 'approved')?.note || 'Your petition has been upheld.';
+      return { subject: `Re: your petition, ${doc.title}`, paras: [
+        `Your petition dated ${fmtDate(doc.createdAt)} concerning <b>${esc(doc.title)}</b>${f.course ? ` (${esc(f.course)})` : ''} has been considered by your Level Adviser, Head of Department and the Deputy Provost (Academic).`,
+        `Decision: ${esc(decision)}`, 'You may contact your Level Adviser if you need further clarification.'] };
+    }
+    case 'paper': return { subject: 'Clearance of paper after review', paras: [
+      `This is to confirm that the paper titled <b>"${esc(doc.title)}"</b> has been reviewed over ${doc.versions.length} round(s) and is cleared for submission.`] };
+    case 'promotion': return { subject: 'Promotion', paras: [
+      `I am pleased to inform you that your promotion from <b>${esc(f.currentRank)}</b> to <b>${esc(f.proposedRank)}</b> has been approved, following the recommendation of the Appointments and Promotions Committee.`,
+      'Congratulations.'] };
+    default: return { subject: doc.title, paras: [esc(f.details || f.body || '')] };
+  }
+}
+
+// What the QR code on an issued letter contains: the verify link when the app is hosted, plus readable details.
+function verifyUrl(doc) { return location.href.split('#')[0] + hashFor('verify', doc.ref); }
+function verifyText(doc) {
+  const owner = userById(doc.ownerId);
+  const lines = [`FCFI eDocs verified document`, `Ref: ${doc.ref}`, `Issued to: ${owner.name}`, `Issued: ${fmtDate(doc.completedAt)}`];
+  if (/^https?:/.test(location.href)) lines.push(`Verify: ${verifyUrl(doc)}`);
+  return lines.join('\n');
+}
+function qrMatrix(text) {
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  return { size: qr.getModuleCount(), isDark: (r, c) => qr.isDark(r, c) };
+}
+function qrSvg(text, px) {
+  const { size, isDark } = qrMatrix(text);
+  let cells = '';
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (isDark(r, c)) cells += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+  return `<svg width="${px}" height="${px}" viewBox="-2 -2 ${size + 4} ${size + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#fff"/><g fill="#111">${cells}</g></svg>`;
+}
+
+function stampSvg(dateText) {
+  return `<svg width="150" height="150" viewBox="0 0 150 150" style="transform:rotate(-12deg);opacity:.85">
+    <defs><path id="stampArc" d="M75,75 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs>
+    <circle cx="75" cy="75" r="70" fill="none" stroke="#1e3a8a" stroke-width="3"/><circle cx="75" cy="75" r="44" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
+    <text font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a" letter-spacing="1.2"><textPath href="#stampArc">FEDERAL COLLEGE OF FORESTRY • IBADAN • SAMPLE •</textPath></text>
+    <text x="75" y="72" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="800" fill="#1e3a8a">APPROVED</text>
+    <text x="75" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#1e3a8a">${esc(dateText)}</text></svg>`;
+}
+
+const ISSUING_OFFICE = { leave: 'Office of the Registrar', requisition: "Provost's Office", petition: 'Office of the Deputy Provost (Academic)', memo: 'Internal Memorandum', promotion: 'Office of the Registrar' };
+
+// Everything both the on-screen letter and the PDF need, worked out once.
+function letterMeta(doc) {
+  const owner = userById(doc.ownerId);
+  const finalApproval = doc.approvals[doc.approvals.length - 1];
+  const signer = userById(finalApproval.byId);
+  const signerTitle = signer.role === finalApproval.role ? signer.title : `${signer.title} (for ${ROLE_LABELS[finalApproval.role]})`;
+  const isMemo = doc.type === 'memo';
+  return {
+    owner, signer, signerTitle, isMemo,
+    signatureName: signer.name.replace(/^(Mrs?|Dr|Prof|Ms)\.\s*/, ''),
+    office: ISSUING_OFFICE[doc.type] || `${owner.dept} Department`,
+    content: isMemo ? null : letterContent(doc),
+    memoRows: isMemo ? [['FROM', `${owner.name}, ${owner.title}`], ['TO', doc.fields.audience === 'Whole college' ? 'All staff' : `All staff, ${owner.dept}`], ['DATE', fmtDate(doc.completedAt)], ['SUBJECT', doc.fields.subject]] : null,
+    addressee: [owner.name, owner.title, owner.dept, owner.matric ? `Matric No: ${owner.matric}` : ''].filter(Boolean),
+    chain: doc.approvals.map(a => `${roleShort(a.role)}: ${userById(a.byId).name}, ${fmtDateTime(a.at)}`),
+  };
+}
+
+function letterHtml(doc) {
+  const m = letterMeta(doc);
+  const body = m.isMemo
+    ? `<table style="font-size:15px;margin:10px 0 18px;border-collapse:collapse">${m.memoRows.map(([k, v]) => `<tr><td style="padding:3px 18px 3px 0;font-weight:700">${k}:</td><td>${esc(v)}</td></tr>`).join('')}</table><p>${esc(doc.fields.body)}</p>`
+    : `<div>${m.addressee.map(esc).join('<br>')}</div><h3 class="subject">${esc(m.content.subject)}</h3>${m.content.paras.map(p => `<p>${p}</p>`).join('')}`;
+  return `<div class="letter" id="letter">
+    <div class="watermark">SAMPLE</div><div class="sample-tag">DEMO · NOT AN OFFICIAL DOCUMENT</div>
+    <div class="lh">${crestSvg(78)}<div><div class="name">FEDERAL COLLEGE OF FORESTRY, IBADAN</div><div class="addr">${COLLEGE_ADDRESS}<br>${esc(m.office)}</div></div></div>
+    <div class="lh-bar"></div>
+    <div class="meta"><span>Ref: <b>${doc.ref}</b></span><span>${fmtDate(doc.completedAt)}</span></div>
+    ${body}
+    <div class="signrow"><div><div class="sig">${esc(m.signatureName)}</div><b>${esc(m.signer.name)}</b><br>${esc(m.signerTitle)}</div>${stampSvg(fmtDate(doc.completedAt))}</div>
+    <div class="chain"><b>Approved electronically:</b><br>${m.chain.map(esc).join('<br>')}</div>
+    <div class="foot">${qrSvg(verifyText(doc), 96)}<div>Issued electronically by FCFI eDocs. Reference <b>${doc.ref}</b>.<br>Scan the QR code or enter the reference on the eDocs <i>Verify a document</i> page to confirm it is genuine. Any alteration makes it invalid.</div></div>
+  </div>`;
+}
+
+// ---- PDF version of the letter (vector text, drawn with jsPDF) ----
+const PDF_MARGIN_MM = 20, PDF_PAGE_W = 210, PDF_PAGE_H = 297;
+const BRAND_RGB = [20, 83, 45], GOLD_RGB = [202, 138, 4], STAMP_RGB = [30, 58, 138];
+
+// The built-in PDF fonts only cover Western European characters, so swap the few that fall outside.
+const pdfText = (s) => String(s).replace(/₦/g, 'NGN ').replace(/→/g, '->').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+function htmlToText(html) { const el = document.createElement('div'); el.innerHTML = html; return el.textContent; }
+
+function svgToPng(svg, px) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(img, 0, 0, px, px); resolve(c.toDataURL('image/png')); };
+    img.onerror = reject;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  });
+}
+
+async function buildLetterPdf(doc) {
+  const m = letterMeta(doc);
+  const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  const left = PDF_MARGIN_MM, right = PDF_PAGE_W - PDF_MARGIN_MM, width = right - left;
+  const [crest, stamp] = await Promise.all([svgToPng(crestSvg(240), 240), svgToPng(stampSvg(fmtDate(doc.completedAt)).replace('style="transform:rotate(-12deg);opacity:.85"', ''), 300)]);
+
+  // Watermark and demo label
+  pdf.setTextColor(232, 242, 235); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(110);
+  pdf.text('SAMPLE', 40, 210, { angle: 30 });
+  pdf.setTextColor(185, 28, 28); pdf.setFontSize(7); pdf.text('DEMO · NOT AN OFFICIAL DOCUMENT', right, 10, { align: 'right' });
+
+  // Letterhead
+  pdf.addImage(crest, 'PNG', left, 14, 22, 22);
+  pdf.setTextColor(...BRAND_RGB); pdf.setFontSize(16); pdf.text('FEDERAL COLLEGE OF FORESTRY, IBADAN', left + 27, 23);
+  pdf.setTextColor(80, 80, 80); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9.5);
+  pdf.text([COLLEGE_ADDRESS, m.office], left + 27, 29);
+  pdf.setFillColor(...BRAND_RGB); pdf.rect(left, 40, width * 0.7, 1.2, 'F');
+  pdf.setFillColor(...GOLD_RGB); pdf.rect(left + width * 0.7, 40, width * 0.3, 1.2, 'F');
+
+  let y = 50;
+  pdf.setTextColor(17, 17, 17); pdf.setFont('times', 'normal'); pdf.setFontSize(11.5);
+  pdf.text('Ref: ', left, y); pdf.setFont('times', 'bold'); pdf.text(doc.ref, left + 8, y);
+  pdf.setFont('times', 'normal'); pdf.text(fmtDate(doc.completedAt), right, y, { align: 'right' });
+  y += 11;
+
+  const paragraph = (text, gapAfter = 4) => {
+    const lines = pdf.splitTextToSize(pdfText(text), width);
+    pdf.text(lines, left, y, { lineHeightFactor: 1.45 });
+    y += lines.length * 11.5 * 0.3528 * 1.45 + gapAfter;
+  };
+
+  if (m.isMemo) {
+    for (const [k, v] of m.memoRows) { pdf.setFont('times', 'bold'); pdf.text(k + ':', left, y); pdf.setFont('times', 'normal'); pdf.text(pdfText(v), left + 25, y); y += 6.5; }
+    y += 4; paragraph(doc.fields.body);
+  } else {
+    pdf.text(m.addressee.map(pdfText), left, y, { lineHeightFactor: 1.4 }); y += m.addressee.length * 5.7 + 6;
+    pdf.setFont('times', 'bold'); const subject = pdfText(m.content.subject.toUpperCase());
+    pdf.text(subject, left, y); pdf.setLineWidth(0.3); pdf.line(left, y + 1, left + pdf.getTextWidth(subject), y + 1);
+    pdf.setFont('times', 'normal'); y += 9;
+    for (const p of m.content.paras) paragraph(htmlToText(p));
+  }
+
+  // Signature and stamp
+  y = Math.max(y + 8, 175);
+  pdf.addImage(stamp, 'PNG', right - 42, y - 12, 40, 40);
+  pdf.setTextColor(...STAMP_RGB); pdf.setFont('times', 'bolditalic'); pdf.setFontSize(22); pdf.text(pdfText(m.signatureName), left, y + 6);
+  pdf.setTextColor(17, 17, 17); pdf.setFont('times', 'bold'); pdf.setFontSize(11.5); pdf.text(pdfText(m.signer.name), left, y + 13);
+  pdf.setFont('times', 'normal'); pdf.text(pdfText(m.signerTitle), left, y + 18.5);
+
+  // Approval chain
+  y += 32;
+  pdf.setDrawColor(210, 210, 210); pdf.line(left, y, right, y); y += 5;
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5); pdf.setTextColor(70, 70, 70); pdf.text('Approved electronically:', left, y);
+  pdf.setFont('helvetica', 'normal'); pdf.text(m.chain.map(pdfText), left, y + 4.5, { lineHeightFactor: 1.5 });
+
+  // Scannable QR code drawn as vector squares, plus verification text
+  const { size, isDark } = qrMatrix(verifyText(doc));
+  const qrMm = 26, cell = qrMm / size, qrTop = PDF_PAGE_H - 18 - qrMm;
+  pdf.setFillColor(17, 17, 17);
+  for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (isDark(r, c)) pdf.rect(left + c * cell, qrTop + r * cell, cell + 0.02, cell + 0.02, 'F');
+  pdf.setFontSize(8.5); pdf.setTextColor(85, 85, 85);
+  pdf.text(pdf.splitTextToSize(`Issued electronically by FCFI eDocs. Reference ${doc.ref}. Scan the QR code or enter the reference on the eDocs "Verify a document" page to confirm it is genuine. Any alteration makes it invalid.`, width - qrMm - 6), left + qrMm + 6, qrTop + 6, { lineHeightFactor: 1.5 });
+
+  pdf.setProperties({ title: `${doc.ref} ${doc.title}`, subject: 'FCFI eDocs issued document (demo)', creator: 'FCFI eDocs' });
+  return pdf;
+}
+
+// ===================== Archive =====================
+function archiveView(u) {
+  const q = ui.archiveQuery || { text: '', type: '', person: '', from: '', to: '' };
+  const visible = state.docs.filter(d => d.status === 'approved' && canView(d, u));
+  const results = visible.filter(d => {
+    if (q.type && d.type !== q.type) return false;
+    if (q.person && d.ownerId !== q.person) return false;
+    if (q.from && d.completedAt < new Date(q.from + 'T00:00').getTime()) return false;
+    if (q.to && d.completedAt > new Date(q.to + 'T23:59').getTime()) return false;
+    if (q.text) {
+      const hay = [d.title, d.ref, userById(d.ownerId).name, ...Object.values(d.fields), ...d.versions.map(v => v.body)].join(' ').toLowerCase();
+      if (!hay.includes(q.text.toLowerCase())) return false;
+    }
+    return true;
+  }).sort((a, b) => b.completedAt - a.completedAt);
+  const people = [...new Set(visible.map(d => d.ownerId))].map(userById);
+  return `<h1>${isStudent(u) ? 'My petitions' : 'Archive & search'}</h1>
+    <p class="sub">Approved documents, found in seconds. You see <b>${visible.length}</b> that your role allows${ARCHIVE_WIDE_ROLES.includes(u.role) ? ' (confidential promotion files stay hidden unless you were on their route)' : ''}.</p>
+    <form class="card" style="margin-bottom:16px" oninput="App.searchArchive(this)" onsubmit="event.preventDefault()">
+      <div class="grid-4" style="grid-template-columns:2fr 1fr 1fr 1fr">
+        <label class="f" style="margin:0">Keyword<input name="text" placeholder="e.g. Olokemeji, glassware, FCFI/RQ" value="${esc(q.text)}"></label>
+        <label class="f" style="margin:0">Type<select name="type"><option value="">All types</option>${Object.entries(state.docTypes).map(([k, t]) => `<option value="${k}" ${q.type === k ? 'selected' : ''}>${esc(t.label)}</option>`).join('')}</select></label>
+        <label class="f" style="margin:0">Person<select name="person"><option value="">Anyone</option>${people.map(p => `<option value="${p.id}" ${q.person === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+        <label class="f" style="margin:0">Approved from<input type="date" name="from" value="${esc(q.from)}"></label>
+      </div></form>
+    <div class="card" id="archiveResults"><h2>${results.length} result${results.length === 1 ? '' : 's'}</h2>${docRows(results, { showOwner: true })}</div>`;
+}
+
+// ===================== Reports =====================
+function reportsView() {
+  // Time each step spent waiting = time between an action and the previous action that handed it on.
+  const waitsByRole = {};
+  for (const d of state.docs) {
+    let handedAt = d.audit[0].at;
+    for (const a of d.audit) {
+      if (['approved', 'returned', 'rejected'].includes(a.action) && a.role) (waitsByRole[a.role] ||= []).push(a.at - handedAt);
+      if (['submitted', 'approved', 'resubmitted'].includes(a.action)) handedAt = a.at;
+    }
+  }
+  const avg = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+  const stepRows = Object.entries(waitsByRole).map(([role, xs]) => [roleShort(role), avg(xs), xs.length]).sort((a, b) => b[1] - a[1]);
+  const typeRows = Object.entries(state.docTypes).map(([k, t]) => {
+    const done = state.docs.filter(d => d.type === k && d.status === 'approved');
+    return [t.label, done.length ? avg(done.map(d => d.completedAt - d.createdAt)) : null, done.length];
+  }).filter(r => r[1] !== null).sort((a, b) => b[1] - a[1]);
+  const bars = (rows, unit) => { const max = Math.max(...rows.map(r => r[1]), 1); return rows.map(([label, v, n]) => `<div class="hbar"><span>${esc(label)} <span class="muted small">(${n})</span></span><div class="track"><span style="width:${(v / max) * 100}%"></span></div><span class="v">${fmtDuration(v)}</span></div>`).join(''); };
+  const open = state.docs.filter(d => d.status === 'in_review').sort((a, b) => a.stepStartedAt - b.stepStartedAt);
+  const counts = ['in_review', 'returned', 'approved', 'rejected'].map(s => [STATUS_LABELS[s], state.docs.filter(d => d.status === s).length]);
+  return `<h1>Reports</h1><p class="sub">Where documents wait and how long approvals take, worked out from the audit trail.</p>
+    <div class="grid-4" style="margin-bottom:16px">${counts.map(([l, n]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
+    <div class="grid-2">
+      <div class="card"><h2>Average wait at each step</h2>${bars(stepRows)}</div>
+      <div class="card"><h2>Average time to approval, by type</h2>${bars(typeRows)}</div>
+    </div>
+    <div class="card"><h2>Waiting right now (longest first)</h2>${docRows(open, { showOwner: true, showWait: true })}</div>`;
+}
+
+// ===================== Admin =====================
+function adminView() {
+  const key = ui.adminType && state.docTypes[ui.adminType] ? ui.adminType : 'leave';
+  const t = state.docTypes[key];
+  const steps = t.route.map((role, i) => `<span class="chip">${esc(roleShort(role))}
+      <button title="Move earlier" onclick="App.routeMove('${key}',${i},-1)">${icon('up', 'style="transform:rotate(-90deg)"')}</button>
+      <button title="Move later" onclick="App.routeMove('${key}',${i},1)">${icon('down', 'style="transform:rotate(-90deg)"')}</button>
+      <button title="Remove" onclick="App.routeRemove('${key}',${i})">${icon('x')}</button></span>`).join(`<span class="muted">${icon('arrow')}</span>`);
+  return `<h1>Routes & settings</h1><p class="sub">Approval routes are settings, not code. The college's administrator can change them when its structure changes.</p>
+    <div class="card">
+      <div class="row" style="margin-bottom:14px">${Object.entries(state.docTypes).map(([k, dt]) => `<button class="btn sm ${k === key ? 'primary' : ''}" onclick="App.adminSelect('${k}')">${esc(dt.label)}</button>`).join('')}</div>
+      <h2>${esc(t.label)} route</h2>
+      <div class="route"><span class="chip fixed">${t.submitters === 'student' ? 'Student' : 'Staff member'}</span><span class="muted">${icon('arrow')}</span>${steps}<span class="muted">${icon('arrow')}</span><span class="chip fixed">Issued on letterhead</span></div>
+      <div class="row" style="margin-top:16px"><select id="addStepRole" class="btn" style="font-weight:500">${APPROVER_ROLES.map(r => `<option value="${r}">${esc(ROLE_LABELS[r])}</option>`).join('')}</select>
+        <button class="btn primary" onclick="App.routeAdd('${key}')">${icon('plus')} Add step at the end</button></div>
+      <div class="notice blue small" style="margin-top:14px">${icon('shield')} <span>Changes apply to new submissions. Documents already in progress keep the route they started with.</span></div>
+    </div>
+    <div class="grid-2" style="margin-top:16px">
+      <form class="card" onsubmit="App.addDocType(event)"><h2>${icon('plus')} Add a document type</h2>
+        <label class="f">Name<input name="label" required value="Vehicle Request"></label>
+        <div class="grid-2"><label class="f">Reference code<input name="code" required maxlength="3" value="VR"></label>
+        <label class="f">Who submits<select name="submitters"><option value="staff">Staff</option><option value="student">Students</option></select></label></div>
+        <button class="btn primary" type="submit">Create, then set its route</button>
+        <p class="small muted">No new software development needed.</p></form>
+      <div class="card"><h2>${icon('user')} Stand-ins in effect</h2>${Object.keys(state.delegations).length ? Object.entries(state.delegations).map(([role, id]) => `<div class="row small" style="justify-content:space-between;padding:6px 0"><span>${esc(ROLE_LABELS[role])}</span><b>${esc(userById(id).name)}</b></div>`).join('') : '<p class="small muted">None. Approvers set these from their home page when they are away.</p>'}
+        <h2 style="margin-top:18px">${icon('shield')} Users & roles</h2>
+        ${state.users.map(x => `<div class="row small" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid #f1f5f9"><span>${esc(x.name)}</span><span class="muted">${esc(ROLE_LABELS[x.role])}</span></div>`).join('')}</div>
+    </div>`;
+}
+
+// ===================== After render hooks =====================
+function afterRender(u) {
+  if (state.view === 'new') { updateLeaveDays(); renderUploads(); }
+  const paperBody = document.getElementById('paperBody');
+  if (paperBody && document.getElementById('quoteInput')) {
+    paperBody.addEventListener('mouseup', () => {
+      const selected = window.getSelection().toString().trim();
+      if (selected) document.getElementById('quoteInput').value = selected.slice(0, 300);
+    });
+  }
+}
+
+// ===================== Actions =====================
+const PUBLIC_VIEWS = ['login', 'verify', 'story'];
+const APP_VIEWS = ['home', 'new', 'doc', 'archive', 'reports', 'admin'];
+
+function parseHash() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const view = parts[0] || (state.currentUserId ? 'home' : 'login');
+  const param = parts.length > 1 ? decodeURIComponent(parts.slice(1).join('/')) : null;
+  return { view, param };
+}
+const hashFor = (view, param) => '#/' + view + (param ? '/' + encodeURIComponent(param) : '');
+
+// Single place that applies the URL to the screen, so the browser Back button and refresh work.
+function onRoute() {
+  let { view, param } = parseHash();
+  const u = me();
+  if (!PUBLIC_VIEWS.includes(view) && !APP_VIEWS.includes(view)) view = u ? 'home' : 'login';
+  if (APP_VIEWS.includes(view) && !u) { ui.afterLogin = location.hash; view = 'login'; param = null; }
+  if (view === 'login' && u) view = 'home';
+  if (u && APP_VIEWS.includes(view) && !navItems(u).some(i => i[0] === view) && view !== 'doc') view = 'home';
+  if (view !== 'new') ui.uploads = [];
+  if (view !== 'doc' || param !== state.param) ui.paperVersion = null;
+  state.view = view; state.param = param; ui.bellOpen = false; ui.menuOpen = false;
+  save(); render(); window.scrollTo(0, 0);
+  const shell = document.getElementById('shell'); if (shell) shell.scrollTop = 0;
+}
+
+// Setting the same hash fires no 'hashchange', so re-route explicitly in that case.
+function navigateToHash(target) { if (location.hash === target) onRoute(); else location.hash = target; }
+
+function showOverlay(text) { document.getElementById('overlayText').textContent = text; document.getElementById('overlay').classList.add('on'); }
+function hideOverlay() { document.getElementById('overlay').classList.remove('on'); }
+
+const App = {
+  go(view, param = null) { navigateToHash(hashFor(view, param)); },
+  back() { if (history.length > 1) history.back(); else App.go('home'); },
+  login(event) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.target).entries());
+    const user = state.users.find(u => u.loginId.toLowerCase() === data.loginId.trim().toLowerCase());
+    ui.loginId = data.loginId;
+    if (!user || data.password !== DEMO_PASSWORD) { ui.loginError = 'Incorrect staff ID / matric number or password.'; render(); return; }
+    ui.loginError = ''; ui.loginId = '';
+    showOverlay('Signing in…');
+    setTimeout(() => { hideOverlay(); state.currentUserId = user.id; const next = ui.afterLogin; ui.afterLogin = null; navigateToHash(next || hashFor('home')); }, SIGN_IN_DELAY_MS);
+  },
+  fillDemo(id) { const u = userById(id); document.getElementById('loginId').value = u.loginId; document.getElementById('password').value = DEMO_PASSWORD; },
+  signOut() { state.currentUserId = null; ui.menuOpen = false; App.go('login'); },
+  toggleMenu() { ui.menuOpen = !ui.menuOpen; ui.bellOpen = false; render(); },
+  toggleDemo() { ui.demoOpen = !ui.demoOpen; renderDemoPanel(); },
+  openDoc(id) { App.go('doc', id); },
+  // Demo shortcut: signs in as another account (with a real-looking sign-in pause) and opens a page.
+  switchUser(id, view = 'home', param = null) {
+    if (!id) { App.signOut(); return; }
+    const user = userById(id);
+    showOverlay(`Signing in as ${user.name}…`);
+    setTimeout(() => {
+      hideOverlay();
+      state.currentUserId = id;
+      const canOpenDoc = view !== 'doc' || canView(docById(param), user);
+      App.go(canOpenDoc ? view : 'home', canOpenDoc ? param : null);
+    }, SIGN_IN_DELAY_MS);
+  },
+  demoJump(userId, view, param = null, phone = null) { if (phone !== null) state.phone = phone; App.switchUser(userId, view, param); },
+  demoLetter() { App.switchUser('u1', 'doc', 'D1'); setTimeout(() => App.openLetter('D1'), SIGN_IN_DELAY_MS + 50); },
+  togglePhone() { state.phone = !state.phone; save(); render(); },
+  toggleWeakNetwork() { state.weakNetwork = !state.weakNetwork; save(); renderDemoPanel(); toast(state.weakNetwork ? 'Weak network on: uploads will drop once and resume.' : 'Weak network off.'); },
+  toggleBell() { ui.bellOpen = !ui.bellOpen; ui.menuOpen = false; render(); },
+  closeModal,
+  resetDemo() {
+    if (!confirm('Reset the demo to its starting data? Everything done in this session will be cleared.')) return;
+    state = buildSeedState(); ui.uploads = []; ui.archiveQuery = null; ui.adminType = null; ui.demoOpen = false; closeModal(); save(); clearStoredFiles();
+    App.go('login');
+    toast('Demo reset to starting data.');
+  },
+  updateLeaveDays,
+  pickFiles(input) { for (const f of input.files) addUpload(f.name, f.size, f); input.value = ''; },
+  async addSampleFile() { const name = SAMPLE_FILES[ui.uploads.length % SAMPLE_FILES.length]; const blob = await makeSampleAttachment(name); addUpload(name, blob.size, blob); },
+  async previewAttachment(docId, index) {
+    const a = docById(docId).attachments[index];
+    const blob = (a.id && await getStoredFile(a.id)) || await makeSampleAttachment(a.name);
+    const url = URL.createObjectURL(blob);
+    const body = blob.type.startsWith('image/') ? `<img class="preview-img" src="${url}" alt="${esc(a.name)}">`
+      : blob.type === 'application/pdf' ? `<iframe class="preview-frame" src="${url}" title="${esc(a.name)}"></iframe>`
+      : `<div class="empty" style="background:#fff;border-radius:8px">${icon('file')}<p>No preview for this file type. Use Download to open it.</p></div>`;
+    openModal(`${icon('clip')}<b>${esc(a.name)}</b><span class="muted small">${fmtBytes(a.size)}</span><span style="flex:1"></span>
+      <a class="btn" href="${url}" download="${esc(a.name)}">Download</a><button class="btn" onclick="App.closeModal()">Close</button>`, body);
+  },
+  async downloadPdf(docId) {
+    const doc = docById(docId);
+    showOverlay('Preparing PDF…');
+    try { const pdf = await buildLetterPdf(doc); pdf.save(doc.ref.replace(/\//g, '-') + '.pdf'); toast('PDF downloaded.'); }
+    catch (e) { console.error(e); toast('Could not create the PDF. Use Print instead.', { error: true }); }
+    finally { hideOverlay(); }
+  },
+
+  submitNew(event, type) {
+    event.preventDefault();
+    const u = me();
+    if (ui.uploads.some(up => up.progress < 100)) { toast('Please wait for attachments to finish uploading.', { error: true }); return; }
+    const fields = Object.fromEntries(new FormData(event.target).entries());
+    const t = state.docTypes[type];
+    let title = fields.subject || t.label, body = '';
+    if (type === 'leave') {
+      fields.days = workingDaysBetween(fields.start, fields.end);
+      if (!fields.days) { toast('The end date must be after the start date.', { error: true }); return; }
+      if (LEAVE_TYPES_THAT_USE_BALANCE.includes(fields.leaveType) && fields.days > leaveRemaining(u)) { toast(`You only have ${leaveRemaining(u)} days of annual leave left.`, { error: true }); return; }
+      title = `${fields.leaveType}, ${fields.days} days`;
+    }
+    if (type === 'requisition') { fields.amount = Number(fields.amount); title = fields.item; }
+    if (type === 'paper') { title = fields.title; body = fields.body; delete fields.body; }
+    if (type === 'promotion') title = `Promotion: ${fields.currentRank} to ${fields.proposedRank}`;
+    const now = Date.now();
+    state.seq++;
+    const doc = {
+      id: 'D' + state.seq + now.toString(36).slice(-3), ref: makeRef(t.code, state.seq), type, title, ownerId: u.id, createdAt: now,
+      status: 'in_review', route: [...t.route], stepIndex: 0, stepStartedAt: now, completedAt: null, fields,
+      attachments: ui.uploads.map(up => ({ id: up.id, name: up.name, size: up.size, mime: up.mime })), versions: [{ n: 1, at: now, body }], comments: [],
+      audit: [{ at: now, byId: u.id, action: 'submitted', note: '' }], approvals: [],
+    };
+    state.docs.push(doc);
+    ui.uploads = [];
+    App.go('doc', doc.id);
+    announceHandOff(doc, `Submitted as ${doc.ref}.`);
+  },
+
+  act(docId, decision) {
+    const doc = docById(docId); const u = me();
+    if (!canAct(doc, u)) return;
+    const note = (document.getElementById('actionNote')?.value || '').trim();
+    const role = currentRole(doc);
+    if ((decision === 'return' || decision === 'reject') && !note) { toast('Please add a comment so the sender knows why.', { error: true }); document.getElementById('actionNote')?.focus(); return; }
+    if (decision === 'reject') { doc.status = 'rejected'; doc.stepStartedAt = Date.now(); addAudit(doc, 'rejected', note, role); save(); render(); toast(`Rejected. ${esc(userById(doc.ownerId).name)} has been notified with your reason.`); return; }
+    if (decision === 'return') { doc.status = 'returned'; doc.stepStartedAt = Date.now(); addAudit(doc, 'returned', note, role); save(); render(); handOffToast(`Returned to ${esc(userById(doc.ownerId).name)} with your comments.`, userById(doc.ownerId), doc); return; }
+    addAudit(doc, 'approved', note, role);
+    doc.approvals.push({ role, byId: u.id, at: Date.now() });
+    if (doc.stepIndex < doc.route.length - 1) {
+      doc.stepIndex++; doc.stepStartedAt = Date.now();
+      save(); render(); announceHandOff(doc, 'Approved.');
+    } else {
+      doc.status = 'approved'; doc.completedAt = Date.now();
+      addAudit(doc, 'issued', 'Final document generated on the college letterhead and locked.');
+      applyApprovalEffects(doc);
+      save(); render();
+      toast(`Final approval. ${doc.type === 'memo' ? 'Memo' : 'Letter'} issued on the letterhead and the document is locked.`, { actionLabel: 'View letter', onAction: () => App.openLetter(doc.id) });
+      handOffToast(`${esc(userById(doc.ownerId).name)} has been notified.`, userById(doc.ownerId), doc);
+    }
+  },
+
+  resubmit(event, docId) {
+    event.preventDefault();
+    const doc = docById(docId);
+    const data = Object.fromEntries(new FormData(event.target).entries());
+    let note = data.note || '';
+    if (doc.type === 'paper') { doc.versions.push({ n: doc.versions.length + 1, at: Date.now(), body: data.body }); note = `Revised draft uploaded as v${doc.versions.length}.`; ui.paperVersion = null; }
+    doc.status = 'in_review'; doc.stepStartedAt = Date.now();
+    addAudit(doc, 'resubmitted', note);
+    save(); render(); announceHandOff(doc, 'Resubmitted.');
+  },
+
+  addComment(event, docId) {
+    event.preventDefault();
+    const doc = docById(docId);
+    const data = Object.fromEntries(new FormData(event.target).entries());
+    doc.comments.push({ id: 'C' + Date.now(), version: doc.versions.length, byId: state.currentUserId, at: Date.now(), quote: data.quote.trim(), text: data.text.trim() });
+    addAudit(doc, 'commented', data.text.trim());
+    save(); render(); toast('Comment added to the draft.');
+  },
+  showVersion(n) { ui.paperVersion = n; render(); },
+
+  remind(docId) {
+    const doc = docById(docId); const holder = currentHolder(doc);
+    addAudit(doc, 'reminder', `Reminder to ${holder.name}`);
+    save(); render(); toast(`Reminder sent to ${esc(holder.name)} by email and in-app notification.`);
+  },
+  setDelegate(role, userId) {
+    if (userId) state.delegations[role] = userId; else delete state.delegations[role];
+    save(); render();
+    toast(userId ? `${esc(userById(userId).name)} will act for you until you return.` : 'Stand-in removed. Documents come to you again.');
+  },
+  openLetter(docId) {
+    const doc = docById(docId);
+    if (!doc || doc.status !== 'approved') return;
+    openModal(`<b>${doc.ref}</b><span class="pill approved">${icon('lock')} Locked</span><span class="sp" style="flex:1"></span>
+      <button class="btn primary" onclick="App.downloadPdf('${doc.id}')">${icon('file')} Download PDF</button><button class="btn" onclick="window.print()">${icon('printer')} Print</button><button class="btn" onclick="App.closeModal()">Close</button>`, letterHtml(doc));
+  },
+  searchArchive(form) {
+    const d = Object.fromEntries(new FormData(form).entries());
+    ui.archiveQuery = { text: d.text || '', type: d.type || '', person: d.person || '', from: d.from || '', to: '' };
+    // Re-render only the results so the keyword box keeps focus while typing.
+    const tmp = document.createElement('div'); tmp.innerHTML = archiveView(me());
+    document.getElementById('archiveResults').innerHTML = tmp.querySelector('#archiveResults').innerHTML;
+  },
+  adminSelect(key) { ui.adminType = key; render(); },
+  routeMove(key, i, dir) {
+    const r = state.docTypes[key].route; const j = i + dir;
+    if (j < 0 || j >= r.length) return;
+    [r[i], r[j]] = [r[j], r[i]]; save(); render();
+  },
+  routeRemove(key, i) {
+    const r = state.docTypes[key].route;
+    if (r.length <= 1) { toast('A route needs at least one approver.', { error: true }); return; }
+    const [removed] = r.splice(i, 1); save(); render(); toast(`${esc(roleShort(removed))} removed from the ${esc(state.docTypes[key].label)} route.`);
+  },
+  routeAdd(key) {
+    const role = document.getElementById('addStepRole').value;
+    state.docTypes[key].route.push(role); save(); render();
+    toast(`${esc(roleShort(role))} added. New ${esc(state.docTypes[key].label.toLowerCase())}s will go through it.`);
+  },
+  addDocType(event) {
+    event.preventDefault();
+    const d = Object.fromEntries(new FormData(event.target).entries());
+    const key = d.label.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if (state.docTypes[key]) { toast('That document type already exists.', { error: true }); return; }
+    state.docTypes[key] = { label: d.label.trim(), code: d.code.trim().toUpperCase(), icon: 'file', submitters: d.submitters, route: ['hod'], blurb: 'Added by the college administrator.' };
+    ui.adminType = key; save(); render();
+    toast(`"${esc(d.label)}" created. It is already in the staff New request menu.`);
+  },
+};
+
+function applyApprovalEffects(doc) {
+  if (doc.type === 'leave' && LEAVE_TYPES_THAT_USE_BALANCE.includes(doc.fields.leaveType)) {
+    const owner = userById(doc.ownerId); owner.leave.used += doc.fields.days;
+  }
+  if (doc.type === 'requisition') {
+    const line = state.budgetLines.find(b => b.id === doc.fields.budgetLine); if (line) line.balance -= doc.fields.amount;
+  }
+}
+
+// Tells the presenter who now holds the document, with a one-click switch to that person.
+function announceHandOff(doc, prefix) {
+  const holder = currentHolder(doc);
+  if (!holder) return;
+  handOffToast(`${prefix} <b>${esc(holder.name)}</b> (${esc(roleShort(currentRole(doc)))}) has been notified by email and in-app.`, holder, doc);
+}
+function handOffToast(message, person, doc) {
+  if (person.id === state.currentUserId) { toast(message); return; }
+  toast(message, { actionLabel: `Sign in as ${person.name.split(' ').slice(0, 2).join(' ')}`, onAction: () => App.switchUser(person.id, 'doc', doc.id) });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeModal(); if (ui.bellOpen || ui.menuOpen) { ui.bellOpen = ui.menuOpen = false; render(); } }
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+  if (e.key === '`' && !typing) App.toggleDemo();
+});
+window.addEventListener('hashchange', onRoute);
+onRoute();
+</script>
+</body>
+</html>
