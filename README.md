@@ -2,7 +2,7 @@
 
 A clickable demo of the proposed Digital Document Management and Approval System for the Federal College of Forestry, Ibadan, by Arthurite Integrated.
 
-It runs entirely in the browser. There is no backend: data is kept in the viewer's own browser (localStorage, plus IndexedDB for attachments), so each viewer has their own copy. **All people and records are fictitious sample data**, and the letterhead, crest and stamp are placeholders.
+It runs entirely in the browser. There is no backend: data is kept in the viewer's own browser (localStorage, plus IndexedDB for attachments), so each viewer has their own copy. Branding (crest, logo, colours, fonts, department names and campus address) follows the college website, [fcfibadan.edu.ng](https://fcfibadan.edu.ng/). **All people and records are fictitious sample data**, and every issued letter is watermarked "SAMPLE · not an official document".
 
 ## What it shows
 - Sign-in with staff ID or matric number (every demo account uses the password `fcfi2026`)
@@ -18,6 +18,7 @@ See [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for the presentation run-of-show, and [DECI
 |---|---|
 | `public/index.html` | The whole app (HTML, CSS and JavaScript) |
 | `public/vendor/` | jsPDF 2.5.1 and qrcode-generator 1.4.4 (both MIT) |
+| `public/assets/`, `public/brand.js` | College crest and logo from fcfibadan.edu.ng (`brand.js` embeds them so the demo works offline) |
 | `scripts/build_single_file.py` | Builds `dist/fcfi-edocs-demo.html`, a single offline file |
 | `amplify.yml` | AWS Amplify Hosting settings (publishes `public/` only) |
 

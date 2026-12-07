@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FCFI eDocs Demo</title>
+<link rel="icon" href="assets/crest.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --brand: #166534; --brand-d: #14532d; --brand-l: #dcfce7; --brand-xl: #f0fdf4;
-  --gold: #a16207; --gold-l: #fef3c7;
+  /* FCFI website palette: forest green #04602E, gold #FFC53A, bright green #0F8344 */
+  --brand: #04602E; --brand-d: #034a23; --brand-l: #d9efe1; --brand-xl: #f0f8f3; --brand-bright: #0F8344;
+  --gold: #8a6100; --gold-bright: #FFC53A; --gold-l: #fff4d6;
   --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #e2e8f0;
   --bg: #f5f6f2; --card: #ffffff;
   --red: #b91c1c; --red-l: #fee2e2; --blue: #1d4ed8; --blue-l: #dbeafe;
@@ -16,9 +21,13 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--brand); }
+h1, h2, h3, .brand b, .login-side h1 { font-family: "DM Sans", Inter, system-ui, sans-serif; }
+.crest { display: block; flex: none; }
+.wordmark { display: block; height: 44px; width: auto; }
+.topbar .eDocs-tag { background: var(--gold-bright); color: #1f1300; font-weight: 700; font-size: 12px; padding: 3px 8px; border-radius: 6px; letter-spacing: .03em; }
 svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -3px; }
 
 /* ---------- Demo controls (presenter only; collapsed into a small pill) ---------- */
@@ -37,7 +46,7 @@ svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-widt
 /* ---------- App shell ---------- */
 #shell { container-type: inline-size; min-height: 100vh; }
 body.phone-mode #shell { width: 390px; height: 800px; min-height: 0; margin: 24px auto; border: 12px solid #0b1220; border-radius: 44px; overflow: auto; background: var(--bg); box-shadow: 0 30px 60px rgba(0,0,0,.25); }
-.topbar { position: sticky; top: 0; z-index: 20; background: var(--brand-d); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--brand); color: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 .brand b { font-size: 16px; letter-spacing: .01em; }
 .brand small { display: block; color: #bbf7d0; font-size: 12px; }
@@ -45,7 +54,7 @@ body.phone-mode #shell { width: 390px; height: 800px; min-height: 0; margin: 24p
 .iconbtn { position: relative; background: rgba(255,255,255,.1); border: 0; color: #fff; border-radius: 10px; width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; }
 .iconbtn .count { position: absolute; top: -4px; right: -4px; background: #f59e0b; color: #111; font-size: 11px; font-weight: 700; border-radius: 99px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; }
 .me { display: flex; align-items: center; gap: 10px; }
-.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold-l); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold-bright); color: #1f1300; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
 .me .who { line-height: 1.2; }
 .me .who small { color: #bbf7d0; display: block; font-size: 12px; }
 
@@ -179,7 +188,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 .notice.purple { background: #f3e8ff; color: #581c87; }
 
 /* Story screen */
-.hero { background: linear-gradient(135deg, var(--brand-d), #1f7a45); color: #fff; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+.hero { background: linear-gradient(135deg, var(--brand-d), var(--brand-bright)); color: #fff; border-radius: 16px; padding: 28px; margin-bottom: 20px; }
 .hero h1 { font-size: 30px; color: #fff; }
 .hero p { color: #dcfce7; max-width: 720px; margin: 8px 0 18px; }
 .story { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -228,7 +237,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 
 /* ---------- Sign-in ---------- */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
-.login-side { background: linear-gradient(160deg, #0f3d22, var(--brand) 60%, #1f7a45); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
+.login-side { background: linear-gradient(160deg, #023d1d, var(--brand) 55%, var(--brand-bright)); color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between; }
 .login-side h1 { color: #fff; font-size: 34px; margin: 18px 0 10px; }
 .login-side p { color: #dcfce7; max-width: 440px; }
 .login-side ul { list-style: none; padding: 0; margin: 24px 0 0; color: #dcfce7; }
@@ -244,7 +253,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 .demo-accounts button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 7px 4px; border-top: 1px solid #f1f5f9; cursor: pointer; font-size: 13px; text-align: left; }
 .demo-accounts button:hover { background: var(--brand-xl); }
 @container (max-width: 760px) { .login { grid-template-columns: 1fr; } .login-side { padding: 28px 20px; } .login-side ul, .login-side .foot-note { display: none; } .login-side h1 { font-size: 24px; } }
-.public-top { background: var(--brand-d); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+.public-top { background: var(--brand); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
 .verify-ok { border: 2px solid #86efac; }
 .verify-bad { border: 2px solid #fca5a5; }
 #overlay { position: fixed; inset: 0; z-index: 250; background: rgba(255,255,255,.85); display: none; place-items: center; font-weight: 600; color: var(--brand-d); }
@@ -266,7 +275,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 .letter .lh { display: flex; align-items: center; gap: 18px; }
 .letter .lh .name { font: 800 22px/1.2 system-ui, sans-serif; color: var(--brand-d); letter-spacing: .02em; }
 .letter .lh .addr { font: 13px/1.4 system-ui, sans-serif; color: #444; }
-.letter .lh-bar { height: 4px; background: linear-gradient(90deg, var(--brand-d) 70%, #ca8a04 70%); margin: 14px 0 22px; }
+.letter .lh-bar { height: 4px; background: linear-gradient(90deg, var(--brand) 70%, var(--gold-bright) 70%); margin: 14px 0 22px; }
 .letter .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 18px; }
 .letter h3.subject { text-align: left; text-decoration: underline; font-size: 15px; text-transform: uppercase; margin: 18px 0 12px; }
 .letter .signrow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; }
@@ -294,6 +303,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="brand.js"></script>
 <script>
 'use strict';
 /*
@@ -305,7 +315,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 
 // ===================== Configuration =====================
 const STORAGE_KEY = 'fcfi-edocs-demo';
-const STATE_VERSION = 4;
+const STATE_VERSION = 5;
 // Test password shared by every fictitious demo account (shown on the sign-in screen).
 const DEMO_PASSWORD = 'fcfi2026';
 const SIGN_IN_DELAY_MS = 600;            // brief pause so switching accounts reads as a real sign-in
@@ -315,7 +325,7 @@ const LATE_WAIT_MS = 48 * HOUR;          // waits longer than this are shown in 
 const DOC_YEAR = 2026;
 const MAX_VISIBLE_TOASTS = 3;            // keeps the screen readable if the presenter clicks quickly
 const COLLEGE_NAME = 'Federal College of Forestry, Ibadan';
-const COLLEGE_ADDRESS = 'Jericho GRA, Ibadan, Oyo State';
+const COLLEGE_ADDRESS = 'Forest Hill, Jericho, Ibadan, Oyo State';
 
 const ROLE_LABELS = {
   staff: 'Staff', hod: 'Head of Department', adviser: 'Level Adviser', registry: 'Registry',
@@ -331,7 +341,7 @@ const LEAVE_TYPES = ['Annual leave', 'Casual leave', 'Sick leave', 'Study leave'
 const LEAVE_TYPES_THAT_USE_BALANCE = ['Annual leave'];
 const PETITION_CATEGORIES = ['Missing or wrong result', 'Course registration', 'School fees', 'Hostel / welfare', 'Other'];
 const MEMO_AUDIENCES = ['Named staff', 'My department', 'Whole college'];
-const DEPARTMENT_SIZES = { 'Forestry Technology': 14, 'Whole college': 412 };
+const DEPARTMENT_SIZES = { 'Forestry and Environmental Technology': 14, 'Whole college': 412 };
 
 const STATUS_LABELS = { in_review: 'In review', approved: 'Approved', returned: 'Returned', rejected: 'Rejected' };
 const ACTION_LABELS = {
@@ -375,26 +385,26 @@ const ICON_PATHS = {
 };
 const icon = (name, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${ICON_PATHS[name] || ''}</svg>`;
 
-// Placeholder crest (not the college's real crest). Swap with the official one when supplied.
+// The college crest, from the official website (see brand.js).
 function crestSvg(size = 40) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="Placeholder crest">
-    <circle cx="32" cy="32" r="31" fill="#14532d"/><circle cx="32" cy="32" r="26" fill="none" stroke="#ca8a04" stroke-width="2"/>
-    <path d="M32 12 20 30h7l-9 12h11v10h6V42h11l-9-12h7z" fill="#dcfce7"/></svg>`;
+  return `<img class="crest" src="${BRAND_CREST_PNG}" width="${size}" height="${size}" alt="Federal College of Forestry, Ibadan crest">`;
 }
+// Crest plus "Federal College of Forestry IBADAN" wordmark, designed for the green background.
+const wordmarkImg = (height = 44) => `<img class="wordmark" src="${BRAND_WORDMARK_PNG}" style="height:${height}px" alt="Federal College of Forestry, Ibadan">`;
 
 // ===================== Seed data =====================
 function seedUsers() {
   return [
-    { id: 'u1', loginId: 'FCFI/STF/0412', name: 'Mrs. Adebola Ogunleye', title: 'Lecturer II', dept: 'Forestry Technology', role: 'staff', leave: { entitled: 30, used: 8 } },
-    { id: 'u2', loginId: 'FCFI/STF/0118', name: 'Dr. Kunle Adeyemi', title: 'Head of Department', dept: 'Forestry Technology', role: 'hod', leave: { entitled: 30, used: 4 } },
+    { id: 'u1', loginId: 'FCFI/STF/0412', name: 'Mrs. Adebola Ogunleye', title: 'Lecturer II', dept: 'Forestry and Environmental Technology', role: 'staff', leave: { entitled: 30, used: 8 } },
+    { id: 'u2', loginId: 'FCFI/STF/0118', name: 'Dr. Kunle Adeyemi', title: 'Head of Department', dept: 'Forestry and Environmental Technology', role: 'hod', leave: { entitled: 30, used: 4 } },
     { id: 'u3', loginId: 'FCFI/STF/0057', name: 'Mr. Tunde Alabi', title: 'Deputy Registrar (Establishment)', dept: 'Registry', role: 'registry', leave: { entitled: 30, used: 0 } },
     { id: 'u4', loginId: 'FCFI/STF/0031', name: 'Mrs. Ngozi Eze', title: 'Bursar', dept: 'Bursary', role: 'bursary', leave: { entitled: 30, used: 0 } },
     { id: 'u5', loginId: 'FCFI/STF/0001', name: 'Dr. Funmilayo Bakare', title: 'Provost', dept: "Provost's Office", role: 'provost', leave: { entitled: 30, used: 0 } },
-    { id: 'u6', loginId: 'FCFI/STF/0386', name: 'Mr. Femi Oladipo', title: 'Level Adviser, ND II', dept: 'Forestry Technology', role: 'adviser', leave: { entitled: 30, used: 12 } },
+    { id: 'u6', loginId: 'FCFI/STF/0386', name: 'Mr. Femi Oladipo', title: 'Level Adviser, ND II', dept: 'Forestry and Environmental Technology', role: 'adviser', leave: { entitled: 30, used: 12 } },
     { id: 'u7', loginId: 'FCFI/STF/0009', name: 'Dr. Halima Musa', title: 'Deputy Provost (Academic)', dept: "Provost's Office", role: 'dpa', leave: { entitled: 30, used: 0 } },
     { id: 'u11', loginId: 'FCFI/STF/0022', name: 'Prof. Ibrahim Danladi', title: 'Chair, A&P Committee', dept: 'Committees', role: 'apc', leave: { entitled: 30, used: 0 } },
-    { id: 'u10', loginId: 'FCFI/STF/0240', name: 'Mr. Bayo Adekunle', title: 'Senior Lecturer', dept: 'Forestry Technology', role: 'staff', leave: { entitled: 30, used: 5 } },
-    { id: 'u8', loginId: 'FCFI/ND/24/0137', name: 'Chinedu Okafor', title: 'Student, ND II Forestry Technology', dept: 'Forestry Technology', role: 'student', matric: 'FCFI/ND/24/0137' },
+    { id: 'u10', loginId: 'FCFI/STF/0240', name: 'Mr. Bayo Adekunle', title: 'Senior Lecturer', dept: 'Forestry and Environmental Technology', role: 'staff', leave: { entitled: 30, used: 5 } },
+    { id: 'u8', loginId: 'FCFI/ND/24/0137', name: 'Chinedu Okafor', title: 'Student, ND II Forestry and Environmental Technology', dept: 'Forestry and Environmental Technology', role: 'student', matric: 'FCFI/ND/24/0137' },
     { id: 'u9', loginId: 'FCFI/STF/0501', name: 'Mr. Segun Ajayi', title: 'ICT Administrator', dept: 'ICT Center', role: 'admin', leave: { entitled: 30, used: 0 } },
   ];
 }
@@ -689,11 +699,11 @@ function loginView() {
   const accounts = state.users.map(u => `<button type="button" onclick="App.fillDemo('${u.id}')"><span><b>${esc(u.name)}</b><br><span class="muted">${esc(u.role === 'staff' || u.role === 'student' ? u.title : ROLE_LABELS[u.role])}</span></span><span class="ref">${esc(u.loginId)}</span></button>`).join('');
   return `<div class="login">
     <div class="login-side">
-      <div class="row" style="gap:12px">${crestSvg(48)}<div><b>FCFI eDocs</b><div class="small" style="color:#bbf7d0">${COLLEGE_NAME}</div></div></div>
-      <div><h1>Document management &amp; approval</h1>
+      <div class="row" style="gap:12px">${wordmarkImg(56)}</div>
+      <div><span class="eDocs-tag" style="background:var(--gold-bright);color:#1f1300;font-weight:700;font-size:13px;padding:4px 10px;border-radius:6px">eDocs</span><h1>Document management &amp; approval</h1>
         <p>Submit, approve and track college documents online. No printing, no carrying files between offices.</p>
         <ul><li>${icon('send')} Leave, memos, requisitions and petitions</li><li>${icon('eye')} See where every document is</li><li>${icon('printer')} Issued on the college letterhead</li><li>${icon('shield')} Role-based access and a full audit trail</li></ul></div>
-      <div class="small foot-note" style="color:#bbf7d0">Need help? Contact the ICT Center.</div>
+      <div class="small foot-note" style="color:#d9efe1">Need help? Contact the ICT Center · <a href="https://fcfibadan.edu.ng/" target="_blank" rel="noopener" style="color:#FFC53A">fcfibadan.edu.ng</a></div>
     </div>
     <div class="login-main"><div class="login-card">
       <h2>Sign in</h2><p class="sub">Use your staff ID or matric number.</p>
@@ -710,7 +720,7 @@ function loginView() {
 }
 
 function publicPage(inner) {
-  return `<div class="public-top">${crestSvg(32)}<b>FCFI eDocs</b><span class="sp" style="flex:1"></span><a class="btn sm" href="#/${state.currentUserId ? 'home' : 'login'}">${state.currentUserId ? 'Back to eDocs' : 'Sign in'}</a></div><main class="main" style="max-width:720px;margin:0 auto">${inner}</main>`;
+  return `<div class="public-top" style="background:var(--brand)">${wordmarkImg(36)}<span class="eDocs-tag" style="background:var(--gold-bright);color:#1f1300;font-weight:700;font-size:12px;padding:3px 8px;border-radius:6px">eDocs</span><span class="sp" style="flex:1"></span><a class="btn sm" href="#/${state.currentUserId ? 'home' : 'login'}">${state.currentUserId ? 'Back to eDocs' : 'Sign in'}</a></div><main class="main" style="max-width:720px;margin:0 auto">${inner}</main>`;
 }
 
 function verifyView() {
@@ -742,7 +752,7 @@ function navItems(u) {
 function topbarHtml(u) {
   const count = awaitingFor(u).length;
   return `<header class="topbar">
-    <a class="brand" href="#" onclick="App.go('home');return false;">${crestSvg(36)}<span><b>FCFI eDocs</b><small>${COLLEGE_NAME}</small></span></a>
+    <a class="brand" href="#" onclick="App.go('home');return false;">${wordmarkImg(40)}<span class="eDocs-tag">eDocs</span></a>
     <span class="sp"></span>
     <button class="iconbtn" onclick="App.toggleBell()" aria-label="Notifications">${icon('bell')}${count ? `<span class="count">${count}</span>` : ''}</button>
     <button class="me" onclick="App.toggleMenu()"><div class="avatar">${initials(u.name)}</div><div class="who" style="text-align:left"><b>${esc(u.name)}</b><small>${esc(u.title)}</small></div></button>
@@ -1285,7 +1295,8 @@ async function buildLetterPdf(doc) {
   const m = letterMeta(doc);
   const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const left = PDF_MARGIN_MM, right = PDF_PAGE_W - PDF_MARGIN_MM, width = right - left;
-  const [crest, stamp] = await Promise.all([svgToPng(crestSvg(240), 240), svgToPng(stampSvg(fmtDate(doc.completedAt)).replace('style="transform:rotate(-12deg);opacity:.85"', ''), 300)]);
+  const crest = BRAND_CREST_PNG;
+  const [stamp] = await Promise.all([svgToPng(stampSvg(fmtDate(doc.completedAt)).replace('style="transform:rotate(-12deg);opacity:.85"', ''), 300)]);
 
   // Watermark and demo label
   pdf.setTextColor(232, 242, 235); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(110);

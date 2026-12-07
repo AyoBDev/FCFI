@@ -41,6 +41,6 @@ Open **`fcfi-edocs-demo.html`** in Chrome or Edge (double-click it). It is one f
 
 **Backup:** record a screen capture of steps 2–6 the day before.
 
-**Before the real presentation:** ask the ICT Center for the official letterhead, crest and real approval chains, then swap the placeholder crest (`crestSvg`) and routes (`seedDocTypes`) in `public/index.html`, and run `python3 scripts/build_single_file.py` to rebuild the one-file version (written to `dist/`). The "Today" figures on the Before / After screen are illustrative.
+**Before the real presentation:** the crest, colours and department names already follow fcfibadan.edu.ng. Ask the ICT Center to confirm the real approval chains and letterhead layout, then adjust the routes (`seedDocTypes`) in `public/index.html`, and run `python3 scripts/build_single_file.py` to rebuild the one-file version (written to `dist/`). The "Today" figures on the Before / After screen are illustrative.
 
 **About the QR code:** when the demo runs from a file on the laptop, scanning the code shows the reference, recipient and issue date as text. Once the app is hosted on a web address, the code will also link straight to that document's Verify page.
