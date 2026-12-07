@@ -1,16 +1,16 @@
 # FCFI eDocs: demo run-of-show (about 12 minutes)
 
-Open **`fcfi-edocs-demo.html`** in Chrome or Edge (double-click it). It is one file and works offline. All people and records are fictitious.
+Open **`fcfi-edocs-presentation.html`** (real officers' names, keep it on the presenting laptop only) or **`fcfi-edocs-demo.html`** (fictitious names, safe to share) in Chrome or Edge. It is one file and works offline. All people and records are fictitious.
 
 **Demo controls** are hidden in the small **Demo** pill at the bottom-left (or press the **`** key). From there you can sign in as anyone in one click, turn on phone view, simulate a weak network, open the Before / After overview, and reset the data. To the audience, everything else looks like the real product.
 
-**Demo accounts:** every account uses the password **`fcfi2026`**. The sign-in page has a "Demo accounts" list that fills in the form for you.
+**Demo accounts:** every account uses the password **`fcfi2026`**. The staff IDs below are the same in both copies; in the presentation copy the Provost, Deputy Provost, Ag. Registrar, Bursar and HOD accounts show the real officers' names. The sign-in page has a "Demo accounts" list that fills in the form for you.
 
 | Person | Role | Staff ID / matric no. |
 |---|---|---|
 | Mrs. Adebola Ogunleye | Staff (Lecturer II) | FCFI/STF/0412 |
 | Dr. Kunle Adeyemi | Head of Department | FCFI/STF/0118 |
-| Mr. Tunde Alabi | Registry | FCFI/STF/0057 |
+| Mr. Tunde Alabi | Ag. Registrar | FCFI/STF/0057 |
 | Mrs. Ngozi Eze | Bursar | FCFI/STF/0031 |
 | Dr. Funmilayo Bakare | Provost | FCFI/STF/0001 |
 | Mr. Femi Oladipo | Level Adviser | FCFI/STF/0386 |

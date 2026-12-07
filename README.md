@@ -22,6 +22,14 @@ See [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for the presentation run-of-show, and [DECI
 | `scripts/build_single_file.py` | Builds `dist/fcfi-edocs-demo.html`, a single offline file |
 | `amplify.yml` | AWS Amplify Hosting settings (publishes `public/` only) |
 
+## Presentation copy with real officers' names
+Office titles (Provost, Deputy Provost / Academic Officer, Ag. Registrar, Bursar, HOD) match the college website, but the names in this repo are fictitious. For a presentation, real names can be added locally:
+
+1. Create `public/local-names.js` (git-ignored, never commit it) defining `LOCAL_NAME_OVERRIDES = { userId: { name, title } }`.
+2. Run `python3 scripts/build_single_file.py --presentation` to make `dist/fcfi-edocs-presentation.html`.
+
+Letters approved by anyone in that file show "Approved electronically" instead of a drawn signature. The hosted site and the normal build never include the file.
+
 ## Run locally
 Open `public/index.html` in Chrome or Edge, or serve the folder:
 

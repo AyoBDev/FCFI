@@ -2,3 +2,4 @@ worktrees/
 dist/
 .DS_Store
 .claude/
+public/local-names.js

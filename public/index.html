@@ -279,6 +279,7 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 .letter .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 18px; }
 .letter h3.subject { text-align: left; text-decoration: underline; font-size: 15px; text-transform: uppercase; margin: 18px 0 12px; }
 .letter .signrow { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; }
+.letter .e-approved { font: 700 14px/1.2 system-ui, sans-serif; color: var(--brand); border: 1.5px solid var(--brand); display: table; padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; }
 .letter .sig { font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; font-size: 30px; color: #1e3a8a; line-height: 1; margin-bottom: 4px; }
 .letter .chain { margin-top: 28px; border-top: 1px solid #ddd; padding-top: 10px; font: 12px/1.6 system-ui, sans-serif; color: #444; }
 .letter .foot { display: flex; gap: 14px; align-items: center; margin-top: 18px; font: 11.5px/1.5 system-ui, sans-serif; color: #555; }
@@ -304,6 +305,8 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="brand.js"></script>
+<!-- Optional, never committed: real names for a local presentation copy (see README). -->
+<script src="local-names.js"></script>
 <script>
 'use strict';
 /*
@@ -314,8 +317,14 @@ label.f input:focus, label.f select:focus, label.f textarea:focus { outline: 2px
  */
 
 // ===================== Configuration =====================
-const STORAGE_KEY = 'fcfi-edocs-demo';
-const STATE_VERSION = 5;
+// Real names for a local presentation copy, loaded from the optional local-names.js.
+// That file is git-ignored, so the hosted site always runs with fictitious names.
+const NAME_OVERRIDES = (typeof LOCAL_NAME_OVERRIDES === 'object' && LOCAL_NAME_OVERRIDES) || {};
+const HAS_NAME_OVERRIDES = Object.keys(NAME_OVERRIDES).length > 0;
+// A separate storage key keeps real names out of the public copy's saved data
+// (browsers can share storage between local files).
+const STORAGE_KEY = HAS_NAME_OVERRIDES ? 'fcfi-edocs-demo-presentation' : 'fcfi-edocs-demo';
+const STATE_VERSION = 6;
 // Test password shared by every fictitious demo account (shown on the sign-in screen).
 const DEMO_PASSWORD = 'fcfi2026';
 const SIGN_IN_DELAY_MS = 600;            // brief pause so switching accounts reads as a real sign-in
@@ -328,11 +337,11 @@ const COLLEGE_NAME = 'Federal College of Forestry, Ibadan';
 const COLLEGE_ADDRESS = 'Forest Hill, Jericho, Ibadan, Oyo State';
 
 const ROLE_LABELS = {
-  staff: 'Staff', hod: 'Head of Department', adviser: 'Level Adviser', registry: 'Registry',
-  bursary: 'Bursary', apc: 'Appointments & Promotions Committee', dpa: 'Deputy Provost (Academic)',
+  staff: 'Staff', hod: 'Head of Department', adviser: 'Level Adviser', registry: 'Registrar',
+  bursary: 'Bursary', apc: 'Appointments & Promotions Committee', dpa: 'Deputy Provost / Academic Officer',
   provost: 'Provost', admin: 'ICT Administrator', student: 'Student',
 };
-const SHORT_ROLE = { hod: 'HOD', adviser: 'Level Adviser', registry: 'Registry', bursary: 'Bursary', apc: 'A&P Committee', dpa: 'Deputy Provost (Acad.)', provost: 'Provost' };
+const SHORT_ROLE = { hod: 'HOD', adviser: 'Level Adviser', registry: 'Registrar', bursary: 'Bursary', apc: 'A&P Committee', dpa: 'Deputy Provost (Acad.)', provost: 'Provost' };
 const APPROVER_ROLES = ['adviser', 'hod', 'registry', 'bursary', 'apc', 'dpa', 'provost'];
 // Roles that may browse the whole (non-restricted) archive.
 const ARCHIVE_WIDE_ROLES = ['provost', 'registry', 'admin'];
@@ -394,19 +403,19 @@ const wordmarkImg = (height = 44) => `<img class="wordmark" src="${BRAND_WORDMAR
 
 // ===================== Seed data =====================
 function seedUsers() {
-  return [
+  return applyNameOverrides([
     { id: 'u1', loginId: 'FCFI/STF/0412', name: 'Mrs. Adebola Ogunleye', title: 'Lecturer II', dept: 'Forestry and Environmental Technology', role: 'staff', leave: { entitled: 30, used: 8 } },
     { id: 'u2', loginId: 'FCFI/STF/0118', name: 'Dr. Kunle Adeyemi', title: 'Head of Department', dept: 'Forestry and Environmental Technology', role: 'hod', leave: { entitled: 30, used: 4 } },
-    { id: 'u3', loginId: 'FCFI/STF/0057', name: 'Mr. Tunde Alabi', title: 'Deputy Registrar (Establishment)', dept: 'Registry', role: 'registry', leave: { entitled: 30, used: 0 } },
+    { id: 'u3', loginId: 'FCFI/STF/0057', name: 'Mr. Tunde Alabi', title: 'Ag. Registrar', dept: 'Registry', role: 'registry', leave: { entitled: 30, used: 0 } },
     { id: 'u4', loginId: 'FCFI/STF/0031', name: 'Mrs. Ngozi Eze', title: 'Bursar', dept: 'Bursary', role: 'bursary', leave: { entitled: 30, used: 0 } },
     { id: 'u5', loginId: 'FCFI/STF/0001', name: 'Dr. Funmilayo Bakare', title: 'Provost', dept: "Provost's Office", role: 'provost', leave: { entitled: 30, used: 0 } },
     { id: 'u6', loginId: 'FCFI/STF/0386', name: 'Mr. Femi Oladipo', title: 'Level Adviser, ND II', dept: 'Forestry and Environmental Technology', role: 'adviser', leave: { entitled: 30, used: 12 } },
-    { id: 'u7', loginId: 'FCFI/STF/0009', name: 'Dr. Halima Musa', title: 'Deputy Provost (Academic)', dept: "Provost's Office", role: 'dpa', leave: { entitled: 30, used: 0 } },
+    { id: 'u7', loginId: 'FCFI/STF/0009', name: 'Dr. Halima Musa', title: 'Deputy Provost / Academic Officer', dept: "Provost's Office", role: 'dpa', leave: { entitled: 30, used: 0 } },
     { id: 'u11', loginId: 'FCFI/STF/0022', name: 'Prof. Ibrahim Danladi', title: 'Chair, A&P Committee', dept: 'Committees', role: 'apc', leave: { entitled: 30, used: 0 } },
     { id: 'u10', loginId: 'FCFI/STF/0240', name: 'Mr. Bayo Adekunle', title: 'Senior Lecturer', dept: 'Forestry and Environmental Technology', role: 'staff', leave: { entitled: 30, used: 5 } },
     { id: 'u8', loginId: 'FCFI/ND/24/0137', name: 'Chinedu Okafor', title: 'Student, ND II Forestry and Environmental Technology', dept: 'Forestry and Environmental Technology', role: 'student', matric: 'FCFI/ND/24/0137' },
     { id: 'u9', loginId: 'FCFI/STF/0501', name: 'Mr. Segun Ajayi', title: 'ICT Administrator', dept: 'ICT Center', role: 'admin', leave: { entitled: 30, used: 0 } },
-  ];
+  ]);
 }
 
 function seedDocTypes() {
@@ -535,7 +544,17 @@ function loadState() {
 }
 function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* demo still works without storage */ } }
 
+// Marks real people so the letter never draws a handwritten-style signature for them.
+function applyNameOverrides(users) {
+  for (const user of users) {
+    const override = NAME_OVERRIDES[user.id];
+    if (override) Object.assign(user, override, { realPerson: true });
+  }
+  return users;
+}
+
 let state = loadState();
+applyNameOverrides(state.users);
 const ui = { bellOpen: false, menuOpen: false, demoOpen: false, loginError: '', loginId: '', uploads: [], uploadTimer: null, paperVersion: null };
 
 // ===================== Helpers =====================
@@ -1197,7 +1216,7 @@ function letterContent(doc) {
     case 'petition': {
       const decision = [...doc.audit].reverse().find(a => a.action === 'approved')?.note || 'Your petition has been upheld.';
       return { subject: `Re: your petition, ${doc.title}`, paras: [
-        `Your petition dated ${fmtDate(doc.createdAt)} concerning <b>${esc(doc.title)}</b>${f.course ? ` (${esc(f.course)})` : ''} has been considered by your Level Adviser, Head of Department and the Deputy Provost (Academic).`,
+        `Your petition dated ${fmtDate(doc.createdAt)} concerning <b>${esc(doc.title)}</b>${f.course ? ` (${esc(f.course)})` : ''} has been considered by your Level Adviser, Head of Department and the Deputy Provost / Academic Officer.`,
         `Decision: ${esc(decision)}`, 'You may contact your Level Adviser if you need further clarification.'] };
     }
     case 'paper': return { subject: 'Clearance of paper after review', paras: [
@@ -1237,7 +1256,7 @@ function stampSvg(dateText) {
     <text x="75" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#1e3a8a">${esc(dateText)}</text></svg>`;
 }
 
-const ISSUING_OFFICE = { leave: 'Office of the Registrar', requisition: "Provost's Office", petition: 'Office of the Deputy Provost (Academic)', memo: 'Internal Memorandum', promotion: 'Office of the Registrar' };
+const ISSUING_OFFICE = { leave: 'Office of the Registrar', requisition: "Provost's Office", petition: 'Office of the Deputy Provost / Academic Officer', memo: 'Internal Memorandum', promotion: 'Office of the Registrar' };
 
 // Everything both the on-screen letter and the PDF need, worked out once.
 function letterMeta(doc) {
@@ -1268,7 +1287,7 @@ function letterHtml(doc) {
     <div class="lh-bar"></div>
     <div class="meta"><span>Ref: <b>${doc.ref}</b></span><span>${fmtDate(doc.completedAt)}</span></div>
     ${body}
-    <div class="signrow"><div><div class="sig">${esc(m.signatureName)}</div><b>${esc(m.signer.name)}</b><br>${esc(m.signerTitle)}</div>${stampSvg(fmtDate(doc.completedAt))}</div>
+    <div class="signrow"><div>${m.signer.realPerson ? `<div class="e-approved">✓ Approved electronically</div>` : `<div class="sig">${esc(m.signatureName)}</div>`}<b>${esc(m.signer.name)}</b><br>${esc(m.signerTitle)}</div>${stampSvg(fmtDate(doc.completedAt))}</div>
     <div class="chain"><b>Approved electronically:</b><br>${m.chain.map(esc).join('<br>')}</div>
     <div class="foot">${qrSvg(verifyText(doc), 96)}<div>Issued electronically by FCFI eDocs. Reference <b>${doc.ref}</b>.<br>Scan the QR code or enter the reference on the eDocs <i>Verify a document</i> page to confirm it is genuine. Any alteration makes it invalid.</div></div>
   </div>`;
@@ -1337,7 +1356,12 @@ async function buildLetterPdf(doc) {
   // Signature and stamp
   y = Math.max(y + 8, 175);
   pdf.addImage(stamp, 'PNG', right - 42, y - 12, 40, 40);
-  pdf.setTextColor(...STAMP_RGB); pdf.setFont('times', 'bolditalic'); pdf.setFontSize(22); pdf.text(pdfText(m.signatureName), left, y + 6);
+  if (m.signer.realPerson) {
+    pdf.setDrawColor(...BRAND_RGB); pdf.setLineWidth(0.4); pdf.roundedRect(left, y - 1, 52, 9, 1.5, 1.5);
+    pdf.setTextColor(...BRAND_RGB); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.text('Approved electronically', left + 4, y + 5);
+  } else {
+    pdf.setTextColor(...STAMP_RGB); pdf.setFont('times', 'bolditalic'); pdf.setFontSize(22); pdf.text(pdfText(m.signatureName), left, y + 6);
+  }
   pdf.setTextColor(17, 17, 17); pdf.setFont('times', 'bold'); pdf.setFontSize(11.5); pdf.text(pdfText(m.signer.name), left, y + 13);
   pdf.setFont('times', 'normal'); pdf.text(pdfText(m.signerTitle), left, y + 18.5);
 
